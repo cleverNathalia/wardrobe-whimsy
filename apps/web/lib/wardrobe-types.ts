@@ -14,7 +14,8 @@ export interface ClothingItem {
   category: string
   subcategory: string | null
   colour: string | null
-  season: string | null
+  /** Any of Spring, Summer, Autumn, Winter. Empty means any season. */
+  seasons: string[]
   occasion: string | null
   brand: string | null
   size: string | null

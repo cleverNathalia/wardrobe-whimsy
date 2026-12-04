@@ -371,8 +371,8 @@ model ClothingItem {
   name          String
   category      String
   subcategory   String?
-  colour        String?
-  season        String?
+  colour        String?     // picked from ITEM_COLOURS, or a custom name
+  seasons       String[]    // any of Spring/Summer/Autumn/Winter; empty = any (was one `season`, 2026-12)
   occasion      String?
   brand         String?
   size          String?
