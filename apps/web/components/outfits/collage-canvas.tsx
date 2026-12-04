@@ -188,7 +188,8 @@ export function CollageCanvas({ wardrobeId, outfit }: CollageCanvasProps) {
     setSaving(false)
     toast.success('Collage saved!')
 
-    // The gallery cover is rendered from this layout, so it needs re-fetching.
+    // Back to the gallery, re-fetched because its cover is drawn from this layout.
+    router.push('/outfits')
     router.refresh()
   }
 
