@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { ClothingItemCreateSchema, type ClothingItemCreate, CATEGORIES, SEASONS, OCCASIONS } from '@wardrobe-whimsy/api-client'
 import { PhotoSourceSelector } from './photo-source-selector'
+import { ColourField } from './colour-field'
 import { resolvePendingPhoto, toastUploadError, type PendingPhoto } from '@/lib/pending-photo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -141,10 +142,7 @@ export function AddItemForm({ wardrobeId, googlePhotosEnabled = false, defaultNa
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="colour">Colour</Label>
-            <Input id="colour" placeholder="e.g. Navy" {...register('colour')} />
-          </div>
+          <ColourField onChange={(colour) => setValue('colour', colour)} />
 
           <div className="space-y-1.5">
             <Label htmlFor="size">Size</Label>

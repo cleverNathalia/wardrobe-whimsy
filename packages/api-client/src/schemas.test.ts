@@ -11,8 +11,28 @@ import {
   TripItemUpdateSchema,
   TripUpdateSchema,
   WearLogCreateSchema,
+  ITEM_COLOURS,
   categoryGroup,
+  findItemColour,
 } from './schemas'
+
+describe('findItemColour', () => {
+  it('matches a preset, ignoring case and spaces', () => {
+    expect(findItemColour('  navy ')?.name).toBe('Navy')
+    expect(findItemColour('LIGHT BLUE')?.name).toBe('Light blue')
+  })
+
+  it('returns nothing for a custom or empty colour', () => {
+    expect(findItemColour('Sage green')).toBeUndefined()
+    expect(findItemColour('')).toBeUndefined()
+    expect(findItemColour(null)).toBeUndefined()
+  })
+
+  it('has no duplicate names', () => {
+    const names = ITEM_COLOURS.map((colour) => colour.name.toLowerCase())
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
 
 describe('ClothingItemCreateSchema', () => {
   const valid = { name: 'Linen shirt', category: 'Tops', imageFileId: 'drive-1', imageSource: 'manual' }
