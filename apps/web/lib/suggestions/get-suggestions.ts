@@ -24,7 +24,7 @@ export async function getOutfitSuggestions(
       id: item.id,
       category: item.category,
       colour: item.colour,
-      season: item.season,
+      seasons: item.seasons,
       occasion: item.occasion,
       lastWorn: lastWorn.get(item.id) ?? null,
     })),

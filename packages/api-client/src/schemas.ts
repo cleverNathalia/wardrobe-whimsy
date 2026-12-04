@@ -82,14 +82,62 @@ export function categoryGroup(category: string): PackingGroup {
 
 export const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter', 'All seasons'] as const
 
+/** The seasons an item can be ticked for. An all-year item has all four; none means any season. */
+export const ITEM_SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
+export type ItemSeason = (typeof ITEM_SEASONS)[number]
+
 export const OCCASIONS = ['Casual', 'Work', 'Formal', 'Evening', 'Sport', 'Beach', 'Travel'] as const
+
+/**
+ * The colours offered when adding an item. An item's colour is still free
+ * text, so a custom one can be typed in; the hex is only for the swatch.
+ */
+export const ITEM_COLOURS = [
+  { name: 'Black', hex: '#1a1a1a' },
+  { name: 'White', hex: '#ffffff' },
+  { name: 'Cream', hex: '#f3ecd8' },
+  { name: 'Beige', hex: '#d9c3a0' },
+  { name: 'Camel', hex: '#c19a6b' },
+  { name: 'Brown', hex: '#6b4423' },
+  { name: 'Grey', hex: '#8a8a8a' },
+  { name: 'Charcoal', hex: '#36454f' },
+  { name: 'Navy', hex: '#1f2a44' },
+  { name: 'Blue', hex: '#2f6fb5' },
+  { name: 'Light blue', hex: '#a7c7e7' },
+  { name: 'Denim', hex: '#4a6a8a' },
+  { name: 'Green', hex: '#3f7d4e' },
+  { name: 'Olive', hex: '#6b7344' },
+  { name: 'Khaki', hex: '#b8a77a' },
+  { name: 'Yellow', hex: '#e9c46a' },
+  { name: 'Mustard', hex: '#c9a227' },
+  { name: 'Orange', hex: '#e07a2f' },
+  { name: 'Red', hex: '#c0392b' },
+  { name: 'Burgundy', hex: '#6d1a2a' },
+  { name: 'Pink', hex: '#f2a7b8' },
+  { name: 'Purple', hex: '#6c4f9c' },
+  { name: 'Lilac', hex: '#c8a2c8' },
+  { name: 'Gold', hex: '#c8a951' },
+  { name: 'Silver', hex: '#c0c0c0' },
+  { name: 'Multicolour', hex: null },
+] as const satisfies ReadonlyArray<{ name: string; hex: string | null }>
+
+/** The preset a stored colour matches, ignoring case, or undefined for a custom one. */
+export function findItemColour(colour: string | null | undefined) {
+  const wanted = colour?.trim().toLowerCase()
+  if (!wanted) return undefined
+  return ITEM_COLOURS.find((preset) => preset.name.toLowerCase() === wanted)
+}
 
 export const ClothingItemCreateSchema = z.object({
   name: z.string().min(1, 'Name is required').max(100),
   category: z.string().min(1, 'Category is required'),
   subcategory: z.string().max(100).optional(),
   colour: z.string().max(50).optional(),
-  season: z.string().optional(),
+  /** Empty means any season. Repeats are dropped. */
+  seasons: z
+    .array(z.enum(ITEM_SEASONS))
+    .transform((seasons) => ITEM_SEASONS.filter((season) => seasons.includes(season)))
+    .optional(),
   occasion: z.string().optional(),
   brand: z.string().max(100).optional(),
   size: z.string().max(20).optional(),

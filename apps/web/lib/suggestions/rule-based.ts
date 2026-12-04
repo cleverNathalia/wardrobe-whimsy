@@ -16,15 +16,14 @@ const SLOTS = CATEGORY_GROUPS
 const COLD_SEASONS = new Set(['Autumn', 'Winter'])
 const DEFAULT_LIMIT = 3
 
-/** An item with no occasion or season set is taken to suit any. */
+/** An item with no occasion or seasons set is taken to suit any. */
 function suits(item: SuggestionCandidate, request: SuggestionRequest): boolean {
   const occasionOk = !request.occasion || !item.occasion || item.occasion === request.occasion
   const seasonOk =
     !request.season ||
     request.season === 'All seasons' ||
-    !item.season ||
-    item.season === 'All seasons' ||
-    item.season === request.season
+    item.seasons.length === 0 ||
+    item.seasons.includes(request.season)
   return occasionOk && seasonOk
 }
 
