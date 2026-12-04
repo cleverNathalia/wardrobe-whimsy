@@ -6,7 +6,7 @@ const item = (id: string, category: string, extra: Partial<SuggestionCandidate> 
   id,
   category,
   colour: null,
-  season: null,
+  seasons: [],
   occasion: null,
   lastWorn: null,
   ...extra,
@@ -56,8 +56,16 @@ describe('ruleBasedSuggester', () => {
     expect(results.map((r) => r.itemIds)).toEqual([['blouse', 'trousers']])
   })
 
-  it('treats "All seasons" as suiting any season', async () => {
-    const results = await suggest([item('dress', 'Dresses', { season: 'All seasons' })], { season: 'Summer' })
+  it('keeps to items ticked for the season asked for', async () => {
+    const items = [
+      item('linen', 'Dresses', { seasons: ['Spring', 'Summer'] }),
+      item('wool', 'Dresses', { seasons: ['Autumn', 'Winter'] }),
+    ]
+    expect((await suggest(items, { season: 'Summer' })).map((r) => r.itemIds)).toEqual([['linen']])
+  })
+
+  it('treats an item with no seasons as suiting any season', async () => {
+    const results = await suggest([item('dress', 'Dresses')], { season: 'Summer' })
     expect(results).toHaveLength(1)
   })
 

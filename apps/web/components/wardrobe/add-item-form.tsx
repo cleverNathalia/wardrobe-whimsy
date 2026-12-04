@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
-import { ClothingItemCreateSchema, type ClothingItemCreate, CATEGORIES, SEASONS, OCCASIONS } from '@wardrobe-whimsy/api-client'
+import { ClothingItemCreateSchema, type ClothingItemCreate, CATEGORIES, OCCASIONS } from '@wardrobe-whimsy/api-client'
 import { PhotoSourceSelector } from './photo-source-selector'
 import { ColourField } from './colour-field'
+import { SeasonPicker } from './season-picker'
 import { resolvePendingPhoto, toastUploadError, type PendingPhoto } from '@/lib/pending-photo'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -141,28 +142,16 @@ export function AddItemForm({ wardrobeId, googlePhotosEnabled = false, defaultNa
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <ColourField onChange={(colour) => setValue('colour', colour)} />
 
           <div className="space-y-1.5">
             <Label htmlFor="size">Size</Label>
             <Input id="size" placeholder="e.g. M, 38, 10" {...register('size')} />
           </div>
-
-          <div className="space-y-1.5">
-            <Label>Season</Label>
-            <Select onValueChange={(v) => setValue('season', v)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Any season" />
-              </SelectTrigger>
-              <SelectContent>
-                {SEASONS.map((s) => (
-                  <SelectItem key={s} value={s}>{s}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
         </div>
+
+        <SeasonPicker onChange={(seasons) => setValue('seasons', seasons)} />
 
         <div className="space-y-1.5">
           <Label>Occasion</Label>

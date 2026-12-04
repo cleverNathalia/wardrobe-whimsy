@@ -189,7 +189,7 @@ export async function createClothingItem(
     category: string
     subcategory?: string | null
     colour?: string | null
-    season?: string | null
+    seasons?: string[]
     occasion?: string | null
     brand?: string | null
     size?: string | null

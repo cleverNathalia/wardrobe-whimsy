@@ -7,7 +7,8 @@ export interface SuggestionCandidate {
   id: string
   category: string
   colour: string | null
-  season: string | null
+  /** Empty means any season. */
+  seasons: string[]
   occasion: string | null
   /** `YYYY-MM-DD` of the most recent wear, or null if never worn. */
   lastWorn: string | null

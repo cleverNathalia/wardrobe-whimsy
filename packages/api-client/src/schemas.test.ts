@@ -48,6 +48,15 @@ describe('ClothingItemCreateSchema', () => {
   it('only accepts the two photo sources', () => {
     expect(ClothingItemCreateSchema.safeParse({ ...valid, imageSource: 'cloudinary' }).success).toBe(false)
   })
+
+  it('keeps seasons in Spring-to-Winter order and drops repeats', () => {
+    const parsed = ClothingItemCreateSchema.parse({ ...valid, seasons: ['Winter', 'Spring', 'Winter'] })
+    expect(parsed.seasons).toEqual(['Spring', 'Winter'])
+  })
+
+  it('only accepts the four seasons for an item', () => {
+    expect(ClothingItemCreateSchema.safeParse({ ...valid, seasons: ['All seasons'] }).success).toBe(false)
+  })
 })
 
 describe('OutfitCreateSchema', () => {

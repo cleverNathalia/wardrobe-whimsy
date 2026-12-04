@@ -82,6 +82,10 @@ export function categoryGroup(category: string): PackingGroup {
 
 export const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter', 'All seasons'] as const
 
+/** The seasons an item can be ticked for. An all-year item has all four; none means any season. */
+export const ITEM_SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'] as const
+export type ItemSeason = (typeof ITEM_SEASONS)[number]
+
 export const OCCASIONS = ['Casual', 'Work', 'Formal', 'Evening', 'Sport', 'Beach', 'Travel'] as const
 
 /**
@@ -129,7 +133,11 @@ export const ClothingItemCreateSchema = z.object({
   category: z.string().min(1, 'Category is required'),
   subcategory: z.string().max(100).optional(),
   colour: z.string().max(50).optional(),
-  season: z.string().optional(),
+  /** Empty means any season. Repeats are dropped. */
+  seasons: z
+    .array(z.enum(ITEM_SEASONS))
+    .transform((seasons) => ITEM_SEASONS.filter((season) => seasons.includes(season)))
+    .optional(),
   occasion: z.string().optional(),
   brand: z.string().max(100).optional(),
   size: z.string().max(20).optional(),
