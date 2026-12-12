@@ -57,7 +57,8 @@ model ClothingItem {
   category      String
   subcategory   String?
   colour        String?
-  season        String?
+  season        String?  // Replaced by `seasons`. Unused; drop once prisma/backfill-item-seasons.sql has run on every database.
+  seasons       String[] @default([]) // Any of Spring, Summer, Autumn, Winter. Empty means any season.
   occasion      String?
   brand         String?
   size          String?
