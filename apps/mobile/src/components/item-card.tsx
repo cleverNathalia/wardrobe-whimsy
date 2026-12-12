@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { Link } from 'expo-router'
 import { AuthedImage } from './authed-image'
-import type { ClothingItem } from '@/lib/types'
+import type { ClothingItem } from '@wardrobe-whimsy/api-client'
 
 export function ItemCard({ item }: { item: ClothingItem }) {
   return (

@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useApi } from './api'
 import { useRemote } from './use-remote'
-import type { ClothingItem, DefaultWardrobe } from './types'
+import type { ClothingItem, DefaultWardrobe } from '@wardrobe-whimsy/api-client'
 
 /** The signed-in user's wardrobe and its items, newest first. */
 export function useWardrobe() {

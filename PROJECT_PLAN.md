@@ -983,6 +983,10 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
 - [x] Phase 3 — Google Photos Picker import (web) — import pipeline unchanged, its
       upload target moved from Cloudinary to the user's Drive on 2026-07-31.
 - [ ] Phase 3b — Mobile app bootstrap (Expo, Clerk Expo, shared API, manual upload + Google import handoff).
+      GitHub issue #4. First part done: Expo app with sign-in, wardrobe list and item
+      detail, `GET /api/wardrobes/default`, and response types shared through
+      `packages/api-client`. Still to do: upload from the phone (`expo-image-picker` +
+      permission strings), the Google Photos handoff.
       Also owed once 3b lands: the Trips packing checklist screen (Phase 11).
 - [x] Phase 4 — Outfits — **reworked 2026-07-31**: outfit item photos moved to Drive.
       Outfit and wear-log rows stayed in Postgres.

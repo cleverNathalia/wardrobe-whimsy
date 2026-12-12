@@ -1,33 +1,8 @@
-import type { PackingLimits } from '@wardrobe-whimsy/api-client'
+import type { ClothingItem, ImageSource, PackingLimits, Timestamp } from '@wardrobe-whimsy/api-client'
 import type { PackingList, TripRecap, TripStatus } from './trips/packing-list'
 
-export type ImageSource = 'manual' | 'google_photos'
-export type ItemStatus = 'DRAFT' | 'ACTIVE'
-
-/** Prisma hands back Date objects; API responses serialise them to strings. */
-export type Timestamp = string | Date
-
-export interface ClothingItem {
-  id: string
-  wardrobeId: string
-  name: string
-  category: string
-  subcategory: string | null
-  colour: string | null
-  /** Any of Spring, Summer, Autumn, Winter. Empty means any season. */
-  seasons: string[]
-  occasion: string | null
-  brand: string | null
-  size: string | null
-  imageUrl: string
-  imageFileId: string
-  imageSource: ImageSource
-  status: ItemStatus
-  notes: string | null
-  isFavourite: boolean
-  createdAt: Timestamp
-  updatedAt: Timestamp
-}
+// Shared with the mobile app, so they live in packages/api-client.
+export type { ClothingItem, ImageSource, ItemStatus, Timestamp } from '@wardrobe-whimsy/api-client'
 
 export interface OutfitItem {
   id: string

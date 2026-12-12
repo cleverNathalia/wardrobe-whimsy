@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import type { DefaultWardrobe } from '@wardrobe-whimsy/api-client'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { domainErrorResponse } from '@/lib/api-errors'
 
@@ -12,7 +13,7 @@ import { domainErrorResponse } from '@/lib/api-errors'
 export async function GET() {
   try {
     const { wardrobeId, googleFolderId } = await requireDefaultWardrobe()
-    return NextResponse.json({ wardrobeId, driveFolderConnected: googleFolderId !== null })
+    return NextResponse.json<DefaultWardrobe>({ wardrobeId, driveFolderConnected: googleFolderId !== null })
   } catch (err) {
     // requireUser throws a bare Response when there is no session.
     if (err instanceof Response) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })

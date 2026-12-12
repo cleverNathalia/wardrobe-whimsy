@@ -4,7 +4,7 @@ import { AuthedImage } from '@/components/authed-image'
 import { Message } from '@/components/message'
 import { colours } from '@/lib/theme'
 import { useClothingItem } from '@/lib/use-wardrobe'
-import type { ClothingItem } from '@/lib/types'
+import type { ClothingItem } from '@wardrobe-whimsy/api-client'
 
 /** Read-only for now; editing comes with the "adding items" milestone. */
 export default function ItemScreen() {
@@ -61,7 +61,8 @@ export default function ItemScreen() {
 function details(item: ClothingItem): [string, string][] {
   const rows: [string, string | null][] = [
     ['Colour', item.colour],
-    ['Season', item.season],
+    // None ticked means any season, which isn't worth a row.
+    ['Season', item.seasons.join(', ') || null],
     ['Occasion', item.occasion],
     ['Brand', item.brand],
     ['Size', item.size],
