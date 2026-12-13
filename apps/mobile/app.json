@@ -26,7 +26,15 @@
       "expo-secure-store",
       "expo-web-browser",
       "expo-image",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Wardrobe Whimsy uses your photos so you can add clothes to your wardrobe.",
+          "cameraPermission": "Wardrobe Whimsy uses the camera so you can photograph clothes for your wardrobe.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "wardrobewhimsy",
     "experiments": {

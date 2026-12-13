@@ -14,7 +14,9 @@ export function apiUrl(path: string): string {
 export class ApiError extends Error {
   constructor(
     readonly status: number,
-    message: string
+    message: string,
+    /** The server's machine-readable reason, when it sends one — e.g. GOOGLE_NOT_CONNECTED. */
+    readonly code?: string
   ) {
     super(message)
     this.name = 'ApiError'
@@ -39,7 +41,7 @@ export function useApi() {
 
       if (!res.ok) {
         const body = await res.json().catch(() => ({}))
-        throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`)
+        throw new ApiError(res.status, body.error ?? `Request failed (${res.status})`, body.code)
       }
       return (res.status === 204 ? undefined : await res.json()) as T
     },
