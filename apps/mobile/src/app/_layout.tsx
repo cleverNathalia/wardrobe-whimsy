@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useFonts, Newsreader_500Medium } from '@expo-google-fonts/newsreader'
 import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold } from '@expo-google-fonts/figtree'
 
-const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY
+const publishableKey: string = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ?? ''
 if (!publishableKey) {
   throw new Error('EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY is not set. Copy apps/mobile/.env.example to .env.local.')
 }
