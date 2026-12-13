@@ -8,6 +8,16 @@ import * as WebBrowser from 'expo-web-browser'
 // Lets the in-app browser hand the Google sign-in result back to the app.
 WebBrowser.maybeCompleteAuthSession()
 
+/**
+ * Where Clerk sends the browser once Google is done. It has a path because a
+ * bare scheme ("exp://host") left Android stuck on Clerk's "signing back in"
+ * page, and Clerk only hands the sign-in back to addresses on the "Allowlist
+ * for mobile SSO redirect" (Clerk Dashboard → Native applications). In Expo Go
+ * this is an exp:// address that depends on how the dev server was started;
+ * in a real build it is wardrobewhimsy://sso-callback.
+ */
+const redirectUrl = AuthSession.makeRedirectUri({ path: 'sso-callback' })
+
 export default function SignInScreen() {
   const { startSSOFlow } = useSSO()
   const [busy, setBusy] = useState(false)
@@ -29,7 +39,7 @@ export default function SignInScreen() {
       // website, so it is the same account and the same wardrobe.
       const { createdSessionId, setActive } = await startSSOFlow({
         strategy: 'oauth_google',
-        redirectUrl: AuthSession.makeRedirectUri(),
+        redirectUrl,
       })
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId })
@@ -68,6 +78,14 @@ export default function SignInScreen() {
         </Pressable>
 
         {error && <Text className="mt-4 font-sans text-sm text-destructive">{error}</Text>}
+
+        {/* Development only: the address to put on Clerk's redirect allowlist. */}
+        {__DEV__ && (
+          <Text selectable className="mt-8 font-sans text-xs text-muted-foreground">
+            Redirect URL for the Clerk allowlist (development only):{'\n'}
+            {redirectUrl}
+          </Text>
+        )}
       </View>
     </SafeAreaView>
   )
