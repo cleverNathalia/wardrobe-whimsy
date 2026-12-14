@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useAuth } from '@clerk/expo'
 
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL?.replace(/\/$/, '')
@@ -24,12 +24,30 @@ export class ApiError extends Error {
 }
 
 /**
+ * Clerk's getToken, but the same function on every render.
+ *
+ * @clerk/expo's useAuth() hands back a new getToken each render. Anything
+ * built on it with useCallback — useApi, and so every screen's load function —
+ * then changed every render too, and the effects that depend on them re-ran
+ * every render: screens refetched in an endless loop, and the item page hit
+ * "Maximum update depth exceeded".
+ */
+export function useGetToken(): () => Promise<string | null> {
+  const { getToken } = useAuth()
+  const latest = useRef(getToken)
+  useEffect(() => {
+    latest.current = getToken
+  })
+  return useCallback(() => latest.current(), [])
+}
+
+/**
  * fetch() against the web API as the signed-in user. The phone has no session
  * cookie, so Clerk's session token goes in the Authorization header instead —
  * the same Clerk instance as the web app checks it on the other end.
  */
 export function useApi() {
-  const { getToken } = useAuth()
+  const getToken = useGetToken()
 
   return useCallback(
     async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
