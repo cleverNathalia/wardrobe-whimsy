@@ -10,7 +10,9 @@ const SUFFIX_DIGITS = 3
  * match the pattern.
  *
  * Pure so the numbering rule can be reasoned about (and tested) without a
- * database; the queries live in `wardrobe-db.ts`.
+ * database. Shared so the website (which queries the names in
+ * `apps/web/lib/wardrobe-db.ts`) and the phone app (which already has the
+ * item list) number items the same way.
  */
 export function nextSequentialName(prefix: 'item' | 'outfit', existingNames: string[]): string {
   const pattern = new RegExp(`^${prefix}-(\\d+)$`, 'i')

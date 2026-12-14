@@ -1,7 +1,7 @@
 import type { Prisma, ClothingItem as PrismaClothingItem } from '@prisma/client'
 import { prisma } from './prisma'
 import { initialPlacement } from './collage'
-import { nextSequentialName } from './suggested-name'
+import { nextSequentialName } from '@wardrobe-whimsy/api-client'
 import type {
   ClothingItem,
   ImageSource,

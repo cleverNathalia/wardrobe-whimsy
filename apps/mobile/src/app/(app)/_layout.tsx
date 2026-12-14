@@ -27,6 +27,7 @@ export default function AppLayout() {
           ),
         }}
       />
+      <Stack.Screen name="items/new" options={{ title: 'Add item' }} />
       <Stack.Screen name="items/[id]" options={{ title: '' }} />
     </Stack>
   )
