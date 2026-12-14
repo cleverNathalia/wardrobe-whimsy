@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, Tex
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSSO } from '@clerk/expo'
 import { useSignIn } from '@clerk/expo/legacy'
-import * as AuthSession from 'expo-auth-session'
+import * as Linking from 'expo-linking'
 import * as WebBrowser from 'expo-web-browser'
 import { colours } from '@/lib/theme'
 
@@ -17,8 +17,14 @@ WebBrowser.maybeCompleteAuthSession()
  * for mobile SSO redirect" (Clerk Dashboard → Native applications). In Expo Go
  * this is an exp:// address that depends on how the dev server was started;
  * in a real build it is wardrobewhimsy://sso-callback.
+ *
+ * Built with expo-linking rather than expo-auth-session's makeRedirectUri
+ * (which gives the same address): importing expo-auth-session loads
+ * expo-crypto, and when that native module is missing the whole screen
+ * crashes, taking email sign-in down with it. Clerk loads expo-auth-session
+ * itself, only once Google is tapped.
  */
-const redirectUrl = AuthSession.makeRedirectUri({ path: 'sso-callback' })
+const redirectUrl = Linking.createURL('sso-callback')
 
 export default function SignInScreen() {
   const { startSSOFlow } = useSSO()
