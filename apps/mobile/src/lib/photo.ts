@@ -70,9 +70,16 @@ const MAX_EDGE = 1600
  * Shrinks a photo to what the server would keep anyway, as a JPEG. A phone
  * camera's original is often bigger than the 4.5 MB a request to the web app
  * can carry, and sending pixels the server throws away is slow on mobile data.
+ *
+ * Returns it as a file that can go straight into FormData. Expo's fetch only
+ * takes real files there: React Native's old `{ uri, name, type }` stand-in
+ * fails with "Unsupported FormDataPart implementation".
  */
-export async function preparePhotoForUpload(photo: LocalPhoto): Promise<string> {
-  const { ImageManipulator, SaveFormat } = await load(() => import('expo-image-manipulator'))
+export async function preparePhotoForUpload(photo: LocalPhoto): Promise<Blob> {
+  const [{ ImageManipulator, SaveFormat }, { File }] = await Promise.all([
+    load(() => import('expo-image-manipulator')),
+    load(() => import('expo-file-system')),
+  ])
 
   const context = ImageManipulator.manipulate(photo.uri)
   if (Math.max(photo.width, photo.height) > MAX_EDGE) {
@@ -80,5 +87,5 @@ export async function preparePhotoForUpload(photo: LocalPhoto): Promise<string> 
   }
   const image = await context.renderAsync()
   const { uri } = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 })
-  return uri
+  return new File(uri)
 }

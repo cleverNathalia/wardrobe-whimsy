@@ -15,13 +15,11 @@ export function useCreateItem() {
 
   return useCallback(
     async (wardrobeId: string, photo: LocalPhoto, details: NewItemDetails): Promise<ClothingItem> => {
-      const uri = await preparePhotoForUpload(photo)
+      const file = await preparePhotoForUpload(photo)
 
-      // React Native's FormData takes a file as { uri, name, type } and
-      // streams it from disk; the web app sees an ordinary file upload.
       const form = new FormData()
       form.append('wardrobeId', wardrobeId)
-      form.append('file', { uri, name: 'photo.jpg', type: 'image/jpeg' } as unknown as Blob)
+      form.append('file', file)
       const { imageFileId } = await api<{ imageFileId: string }>('/api/drive/upload', { method: 'POST', body: form })
 
       return api<ClothingItem>('/api/clothing-items', {
