@@ -1,26 +1,17 @@
-import { useCallback, useRef } from 'react'
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
-import { router, useFocusEffect } from 'expo-router'
+import { router } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
 import { nextSequentialName } from '@wardrobe-whimsy/api-client'
 import { ItemCard } from '@/components/item-card'
 import { Message } from '@/components/message'
 import { apiUrl } from '@/lib/api'
 import { colours } from '@/lib/theme'
+import { useRefreshOnReturn } from '@/lib/use-refresh-on-return'
 import { useWardrobe } from '@/lib/use-wardrobe'
 
 export default function WardrobeScreen() {
   const { data, error, loading, refreshing, refresh } = useWardrobe()
-
-  // Coming back from "Add item" should show the new item. The first focus is
-  // skipped because the screen has only just loaded.
-  const focusedBefore = useRef(false)
-  useFocusEffect(
-    useCallback(() => {
-      if (focusedBefore.current) void refresh()
-      focusedBefore.current = true
-    }, [refresh])
-  )
+  useRefreshOnReturn(refresh)
 
   if (loading) {
     return (

@@ -12,4 +12,5 @@ export const colours = {
   primary: toHsl(lightColors.primary),
   muted: toHsl(lightColors.muted),
   mutedForeground: toHsl(lightColors.mutedForeground),
+  destructive: toHsl(lightColors.destructive),
 }

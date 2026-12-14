@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '@clerk/expo'
 import { Image, type ImageProps } from 'expo-image'
-import { apiUrl } from '@/lib/api'
+import { apiUrl, useGetToken } from '@/lib/api'
 
 type AuthedImageProps = Omit<ImageProps, 'source'> & {
   /** An API-relative image path, e.g. "/api/drive/image/abc". */
@@ -17,7 +16,7 @@ type AuthedImageProps = Omit<ImageProps, 'source'> & {
  * the photo behind a path never does.
  */
 export function AuthedImage({ path, ...props }: AuthedImageProps) {
-  const { getToken } = useAuth()
+  const getToken = useGetToken()
   const [token, setToken] = useState<string | null>(null)
 
   useEffect(() => {
