@@ -1,4 +1,4 @@
-import type { Timestamp } from '../wardrobe-types'
+import type { Timestamp } from './types'
 
 /**
  * Trip dates are stored at midnight UTC, so they are formatted in UTC —

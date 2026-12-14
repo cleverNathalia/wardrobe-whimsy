@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { OutfitLinkPicker } from '@/components/colour-combos/outfit-link-picker'
-import { toDateInput } from '@/lib/trips/format'
+import { toDateInput } from '@wardrobe-whimsy/api-client'
 import type { OutfitWithItems, Trip } from '@/lib/wardrobe-types'
 
 interface TripFormProps {

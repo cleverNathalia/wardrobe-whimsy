@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatTripDates, packingHeadline, toDateInput } from './format'
+import { formatTripDates, packingHeadline, toDateInput } from './trip-format'
 
 const d = (day: string) => new Date(`${day}T00:00:00Z`)
 

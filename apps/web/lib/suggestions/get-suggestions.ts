@@ -1,7 +1,7 @@
 import { TripNotFoundError, listClothingItems } from '../wardrobe-db'
 import { getItemLastWornDays } from '../wears'
 import { getTrip } from '../trips'
-import type { ClothingItem } from '../wardrobe-types'
+import type { SuggestionResult } from '@wardrobe-whimsy/api-client'
 import { newCombinations } from './new-combinations'
 import { outfitSuggester, type SuggestionRequest } from '.'
 
@@ -9,12 +9,6 @@ import { outfitSuggester, type SuggestionRequest } from '.'
 const TRIP_SUGGESTIONS = 3
 /** How many to ask for, so enough are left once the trip's existing pairings are dropped. */
 const TRIP_CANDIDATES = 20
-
-export interface SuggestionResult {
-  reason: string
-  /** The suggested items in full, so the UI can show them without a second fetch. */
-  items: ClothingItem[]
-}
 
 /** Runs the configured suggester over this wardrobe's ACTIVE items. */
 export async function getOutfitSuggestions(

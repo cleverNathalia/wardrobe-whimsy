@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { newCombinations, possibleCombinations } from './new-combinations'
+import { possibleCombinations } from '@wardrobe-whimsy/api-client'
+import { newCombinations } from './new-combinations'
 
 const top1 = { id: 't1', category: 'Tops' }
 const top2 = { id: 't2', category: 'Long Sleeve Shirts' }

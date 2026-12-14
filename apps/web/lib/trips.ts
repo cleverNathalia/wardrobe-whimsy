@@ -18,7 +18,7 @@ import {
   toOutfitWithItems,
 } from './wardrobe-db'
 import { getOutfitsWornBetween } from './wears'
-import { buildPackingList, buildTripRecap, tripDays, tripStatus } from './trips/packing-list'
+import { buildPackingList, buildTripRecap, tripDays, tripStatus } from '@wardrobe-whimsy/api-client'
 import type { Trip, TripDetail } from './wardrobe-types'
 
 export { TripNotFoundError }

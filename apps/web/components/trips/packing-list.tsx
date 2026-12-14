@@ -6,8 +6,8 @@ import { toast } from 'sonner'
 import { AlertTriangle, Check, X } from 'lucide-react'
 import { AppImage as Image } from '@/components/ui/app-image'
 import { cn } from '@/lib/utils'
-import { packingHeadline } from '@/lib/trips/format'
-import type { PackingList as PackingListData, PackingListGroup, PackingListItem } from '@/lib/trips/packing-list'
+import { packingHeadline } from '@wardrobe-whimsy/api-client'
+import type { PackingList as PackingListData, PackingListGroup, PackingListItem } from '@wardrobe-whimsy/api-client'
 
 interface PackingListProps {
   wardrobeId: string

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toDateInputValue } from '@/components/looks/look-date'
-import { formatWearDay } from '@/lib/wear-day'
+import { formatWearDay } from '@wardrobe-whimsy/api-client'
 import type { OutfitWearHistory } from '@/lib/wears'
 
 interface WearLogPanelProps {

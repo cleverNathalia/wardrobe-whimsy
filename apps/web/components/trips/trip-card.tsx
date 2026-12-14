@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { CalendarDays } from 'lucide-react'
-import { formatTripDates } from '@/lib/trips/format'
+import { formatTripDates } from '@wardrobe-whimsy/api-client'
 import type { Trip } from '@/lib/wardrobe-types'
 
 export function TripCard({ trip }: { trip: Trip }) {

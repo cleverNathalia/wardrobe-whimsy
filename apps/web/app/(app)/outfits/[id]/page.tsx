@@ -10,7 +10,7 @@ import { getOutfitWearHistory } from '@/lib/wears'
 import { listColourCombos } from '@/lib/colour-combos'
 import { OutfitColourCombos } from '@/components/outfits/outfit-colour-combos'
 import { listTrips } from '@/lib/trips'
-import { formatTripDates } from '@/lib/trips/format'
+import { formatTripDates } from '@wardrobe-whimsy/api-client'
 import { OutfitTrips } from '@/components/outfits/outfit-trips'
 
 interface Props {

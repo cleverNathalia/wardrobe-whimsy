@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { saveOutfitPictureQuietly } from '@/lib/outfit-picture'
-import type { SuggestionResult } from '@/lib/suggestions/get-suggestions'
+import type { SuggestionResult } from '@wardrobe-whimsy/api-client'
 
 /** Radix Select cannot hold an empty value, so "any" needs a sentinel. */
 const ANY = 'any'

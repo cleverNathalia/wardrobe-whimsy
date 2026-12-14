@@ -7,7 +7,7 @@ import { Plus, Sparkles } from 'lucide-react'
 import { AppImage as Image } from '@/components/ui/app-image'
 import { Button } from '@/components/ui/button'
 import { saveOutfitPictureQuietly } from '@/lib/outfit-picture'
-import type { SuggestionResult } from '@/lib/suggestions/get-suggestions'
+import type { SuggestionResult } from '@wardrobe-whimsy/api-client'
 
 interface TripSuggestionsProps {
   wardrobeId: string

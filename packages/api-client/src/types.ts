@@ -1,3 +1,6 @@
+import type { PackingList, TripRecap, TripStatus } from './packing-list'
+import type { PackingLimits } from './schemas'
+
 /**
  * The shapes the API sends back, shared by the web and mobile apps so a change
  * to a response is a type error in both rather than a quiet gap in one.
@@ -72,4 +75,64 @@ export interface DefaultWardrobe {
   wardrobeId: string
   /** False until the user has connected Google Drive on the web app. */
   driveFolderConnected: boolean
+}
+
+/** `GET /api/wear-logs`: "Wore it" on a day, without a photo. */
+export interface WearLog {
+  id: string
+  outfitId: string
+  /** Midnight UTC on the day worn. */
+  wornAt: Timestamp
+  notes: string | null
+}
+
+/** `GET /api/looks`: a photo of an outfit being worn. Linked to an outfit, it counts as a wear. */
+export interface Look {
+  id: string
+  wardrobeId: string
+  outfitId: string | null
+  imageUrl: string
+  imageFileId: string
+  imageSource: ImageSource
+  notes: string | null
+  wornAt: Timestamp
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+/** A packing plan: a set of outfits, plus items added on their own. */
+export interface Trip {
+  id: string
+  wardrobeId: string
+  name: string
+  notes: string | null
+  /** Midnight UTC on the day; both set or both null. */
+  startDate: Timestamp | null
+  endDate: Timestamp | null
+  /** Per packing group; a group left out has no limit. */
+  limits: PackingLimits
+  status: TripStatus
+  /** Days the trip spans, counting both ends; null without dates. */
+  days: number | null
+  outfitIds: string[]
+  /** The packing list worked out from the outfits and per-item state. */
+  packingList: PackingList
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+/** A trip with its outfits in full, and what was worn once it has started. */
+export interface TripDetail extends Trip {
+  outfits: OutfitWithItems[]
+  /** Outfits worn during the trip's dates. Empty while it is upcoming. */
+  wornOutfitIds: string[]
+  /** Only once the trip is over. */
+  recap: TripRecap | null
+}
+
+/** One outfit idea from the suggester, e.g. `POST /api/trips/:id/suggestions`. */
+export interface SuggestionResult {
+  reason: string
+  /** The suggested items in full, so the UI can show them without a second fetch. */
+  items: ClothingItem[]
 }
