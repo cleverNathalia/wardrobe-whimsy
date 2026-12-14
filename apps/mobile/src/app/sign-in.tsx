@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useSSO } from '@clerk/expo'
+import { useSignIn } from '@clerk/expo/legacy'
 import * as AuthSession from 'expo-auth-session'
 import * as WebBrowser from 'expo-web-browser'
+import { colours } from '@/lib/theme'
 
 // Lets the in-app browser hand the Google sign-in result back to the app.
 WebBrowser.maybeCompleteAuthSession()
@@ -31,7 +33,7 @@ export default function SignInScreen() {
     }
   }, [])
 
-  const signIn = async () => {
+  const signInWithGoogle = async () => {
     setBusy(true)
     setError(null)
     try {
@@ -58,22 +60,33 @@ export default function SignInScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <View className="flex-1 justify-center px-6">
+      <KeyboardAvoidingView
+        className="flex-1 justify-center px-6"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <Text className="font-serif text-4xl text-foreground">Wardrobe Whimsy</Text>
         <Text className="mt-2 font-sans text-base text-muted-foreground">
           Your wardrobe, outfits and looks — on your phone.
         </Text>
 
+        <EmailCodeSignIn />
+
+        <View className="my-6 flex-row items-center gap-3">
+          <View className="h-px flex-1 bg-border" />
+          <Text className="font-sans text-xs text-muted-foreground">or</Text>
+          <View className="h-px flex-1 bg-border" />
+        </View>
+
         <Pressable
-          onPress={signIn}
+          onPress={signInWithGoogle}
           disabled={busy}
           accessibilityRole="button"
-          className="mt-10 min-h-12 flex-row items-center justify-center rounded-lg bg-primary px-4 active:opacity-80"
+          className="min-h-12 flex-row items-center justify-center rounded-lg border border-border bg-card px-4 active:opacity-80"
         >
           {busy ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={colours.primary} />
           ) : (
-            <Text className="font-sans-semibold text-base text-primary-foreground">Continue with Google</Text>
+            <Text className="font-sans-semibold text-base text-foreground">Continue with Google</Text>
           )}
         </Pressable>
 
@@ -86,7 +99,141 @@ export default function SignInScreen() {
             {redirectUrl}
           </Text>
         )}
-      </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
+  )
+}
+
+/** The message Clerk sends back with a failed request, if there is one. */
+function clerkMessage(err: unknown): string | undefined {
+  const first = (err as { errors?: { longMessage?: string; message?: string }[] })?.errors?.[0]
+  return first?.longMessage ?? first?.message
+}
+
+/**
+ * Sign in with a one-time code sent to the account's email. It all happens
+ * inside the app — no browser, no redirect — so it works in Expo Go, where
+ * handing a Google sign-in back from the browser can hang. Any account works,
+ * including one made with Google on the website: it signs in by its email.
+ */
+function EmailCodeSignIn() {
+  const { signIn, setActive, isLoaded } = useSignIn()
+  const [email, setEmail] = useState('')
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const sendCode = async () => {
+    if (!isLoaded || !email.trim()) return
+    setBusy(true)
+    setError(null)
+    try {
+      const attempt = await signIn.create({ identifier: email.trim() })
+      const factor = attempt.supportedFirstFactors?.find(
+        (f): f is Extract<typeof f, { strategy: 'email_code' }> => f.strategy === 'email_code'
+      )
+      if (!factor) {
+        setError("Email codes aren't switched on for this app yet. Use Continue with Google instead.")
+        return
+      }
+      await signIn.prepareFirstFactor({ strategy: 'email_code', emailAddressId: factor.emailAddressId })
+      setCodeSent(true)
+    } catch (err) {
+      console.error('[sign-in email]', err)
+      setError(clerkMessage(err) ?? "Couldn't send a code. Check the email address and try again.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const checkCode = async () => {
+    if (!isLoaded || !code.trim()) return
+    setBusy(true)
+    setError(null)
+    try {
+      const attempt = await signIn.attemptFirstFactor({ strategy: 'email_code', code: code.trim() })
+      if (attempt.status === 'complete' && attempt.createdSessionId) {
+        await setActive({ session: attempt.createdSessionId })
+      } else {
+        setError("Sign-in didn't finish. Ask for a new code and try again.")
+      }
+    } catch (err) {
+      console.error('[sign-in code]', err)
+      setError(clerkMessage(err) ?? "That code didn't work. Check it and try again.")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const input = 'mt-10 min-h-12 rounded-lg border border-border bg-card px-3 font-sans text-base text-foreground'
+
+  return (
+    <View>
+      {codeSent ? (
+        <>
+          <Text className="mt-10 font-sans text-sm text-muted-foreground">
+            We emailed a code to {email.trim()}. Enter it here.
+          </Text>
+          <TextInput
+            value={code}
+            onChangeText={setCode}
+            placeholder="6-digit code"
+            placeholderTextColor={colours.mutedForeground}
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
+            maxLength={6}
+            autoFocus
+            className={input.replace('mt-10', 'mt-3')}
+          />
+        </>
+      ) : (
+        <TextInput
+          value={email}
+          onChangeText={setEmail}
+          placeholder="Email address"
+          placeholderTextColor={colours.mutedForeground}
+          keyboardType="email-address"
+          autoComplete="email"
+          textContentType="emailAddress"
+          autoCapitalize="none"
+          autoCorrect={false}
+          className={input}
+        />
+      )}
+
+      <Pressable
+        onPress={codeSent ? checkCode : sendCode}
+        disabled={busy}
+        accessibilityRole="button"
+        className="mt-3 min-h-12 flex-row items-center justify-center rounded-lg bg-primary px-4 active:opacity-80"
+      >
+        {busy ? (
+          <ActivityIndicator color="white" />
+        ) : (
+          <Text className="font-sans-semibold text-base text-primary-foreground">
+            {codeSent ? 'Sign in' : 'Email me a code'}
+          </Text>
+        )}
+      </Pressable>
+
+      {codeSent && (
+        <Pressable
+          onPress={() => {
+            setCodeSent(false)
+            setCode('')
+            setError(null)
+          }}
+          accessibilityRole="button"
+          className="mt-3 items-center"
+          hitSlop={8}
+        >
+          <Text className="font-sans-medium text-sm text-muted-foreground">Use a different email</Text>
+        </Pressable>
+      )}
+
+      {error && <Text className="mt-3 font-sans text-sm text-destructive">{error}</Text>}
+    </View>
   )
 }
