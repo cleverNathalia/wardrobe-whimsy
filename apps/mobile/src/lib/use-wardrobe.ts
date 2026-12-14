@@ -18,12 +18,14 @@ export function useWardrobe() {
   return useRemote(load)
 }
 
+/** One item, with the wardrobe it's in — which editing and deleting it need. */
 export function useClothingItem(itemId: string) {
   const api = useApi()
 
   const load = useCallback(async () => {
     const { wardrobeId } = await api<DefaultWardrobe>('/api/wardrobes/default')
-    return api<ClothingItem>(`/api/clothing-items/${itemId}?wardrobeId=${wardrobeId}`)
+    const item = await api<ClothingItem>(`/api/clothing-items/${itemId}?wardrobeId=${wardrobeId}`)
+    return { item, wardrobeId }
   }, [api, itemId])
 
   return useRemote(load)
