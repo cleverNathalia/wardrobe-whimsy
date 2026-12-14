@@ -5,6 +5,8 @@ import * as WebBrowser from 'expo-web-browser'
 import { AuthedImage } from '@/components/authed-image'
 import { Collage } from '@/components/collage'
 import { Message } from '@/components/message'
+import { OutfitTripsSection } from '@/components/outfit-trips-section'
+import { WearLogSection } from '@/components/wear-log-section'
 import { apiUrl } from '@/lib/api'
 import { colours } from '@/lib/theme'
 import { useDeleteOutfit, useOutfit } from '@/lib/use-outfits'
@@ -126,6 +128,9 @@ export default function OutfitScreen() {
           </Pressable>
         ))}
       </View>
+
+      <WearLogSection wardrobeId={wardrobeId} outfitId={outfit.id} />
+      <OutfitTripsSection wardrobeId={wardrobeId} outfitId={outfit.id} />
 
       <Pressable
         onPress={confirmDelete}
