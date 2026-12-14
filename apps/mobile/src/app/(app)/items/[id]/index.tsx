@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { AuthedImage } from '@/components/authed-image'
@@ -15,6 +15,27 @@ export default function ItemScreen() {
   const deleteItem = useDeleteItem()
   const [deleting, setDeleting] = useState(false)
   useRefreshOnReturn(refresh)
+
+  // Kept the same object between renders. <Stack.Screen> hands its options
+  // to the navigator on every render, and a fresh headerRight function each
+  // time re-renders this screen, which hands them over again — forever
+  // ("Maximum update depth exceeded").
+  const title = data?.item.name ?? ''
+  const headerOptions = useMemo(
+    () => ({
+      title,
+      headerRight: () => (
+        <Pressable
+          onPress={() => router.push({ pathname: '/items/[id]/edit', params: { id } })}
+          accessibilityRole="button"
+          hitSlop={12}
+        >
+          <Text className="font-sans-medium text-sm text-primary">Edit</Text>
+        </Pressable>
+      ),
+    }),
+    [id, title]
+  )
 
   if (loading) {
     return (
@@ -59,20 +80,7 @@ export default function ItemScreen() {
 
   return (
     <ScrollView contentContainerClassName="pb-10">
-      <Stack.Screen
-        options={{
-          title: item.name,
-          headerRight: () => (
-            <Pressable
-              onPress={() => router.push({ pathname: '/items/[id]/edit', params: { id: item.id } })}
-              accessibilityRole="button"
-              hitSlop={12}
-            >
-              <Text className="font-sans-medium text-sm text-primary">Edit</Text>
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Screen options={headerOptions} />
       <View className="aspect-square bg-muted">
         <AuthedImage path={item.imageUrl} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
       </View>
