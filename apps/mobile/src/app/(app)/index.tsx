@@ -2,6 +2,7 @@ import { useCallback, useRef } from 'react'
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
 import { router, useFocusEffect } from 'expo-router'
 import * as WebBrowser from 'expo-web-browser'
+import { nextSequentialName } from '@wardrobe-whimsy/api-client'
 import { ItemCard } from '@/components/item-card'
 import { Message } from '@/components/message'
 import { apiUrl } from '@/lib/api'
@@ -51,7 +52,19 @@ export default function WardrobeScreen() {
     )
   }
 
-  const addItem = () => router.push({ pathname: '/items/new', params: { wardrobeId: data.wardrobeId } })
+  const addItem = () =>
+    router.push({
+      pathname: '/items/new',
+      params: {
+        wardrobeId: data.wardrobeId,
+        // Pre-filled like the website's: the next free item-NNN, so saving
+        // doesn't wait on typing a name.
+        defaultName: nextSequentialName(
+          'item',
+          data.items.map((item) => item.name)
+        ),
+      },
+    })
 
   return (
     <View className="flex-1">

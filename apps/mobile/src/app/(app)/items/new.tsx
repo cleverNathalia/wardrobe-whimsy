@@ -41,11 +41,11 @@ const DetailsSchema = ClothingItemCreateSchema.omit({ imageFileId: true, imageSo
 const optional = (value: string) => value.trim() || undefined
 
 export default function NewItemScreen() {
-  const { wardrobeId } = useLocalSearchParams<{ wardrobeId: string }>()
+  const { wardrobeId, defaultName } = useLocalSearchParams<{ wardrobeId: string; defaultName?: string }>()
   const createItem = useCreateItem()
 
   const [photo, setPhoto] = useState<LocalPhoto | null>(null)
-  const [name, setName] = useState('')
+  const [name, setName] = useState(defaultName ?? '')
   const [category, setCategory] = useState('')
   const [colour, setColour] = useState('')
   const [customColour, setCustomColour] = useState(false)
