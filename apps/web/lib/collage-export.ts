@@ -1,4 +1,4 @@
-import { BASE_ITEM_FRACTION, type CollagePlacement } from './collage'
+import { BASE_ITEM_FRACTION, type CollagePlacement } from '@wardrobe-whimsy/api-client'
 import type { OutfitItemWithClothingItem } from './wardrobe-types'
 
 /**

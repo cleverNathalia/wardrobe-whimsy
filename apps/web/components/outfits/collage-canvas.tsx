@@ -22,7 +22,7 @@ import {
   placementsEqual,
   reorderLayer,
   type CollagePlacement,
-} from '@/lib/collage'
+} from '@wardrobe-whimsy/api-client'
 import { collageFilename, downloadBlob, renderCollageToPng } from '@/lib/collage-export'
 import { saveOutfitPictureQuietly } from '@/lib/outfit-picture'
 import type { OutfitWithItems } from '@/lib/wardrobe-types'

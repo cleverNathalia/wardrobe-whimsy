@@ -23,6 +23,7 @@ import {
   type ItemSeason,
 } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
+import { useBackgroundRemover, type RemovalStage } from '@/components/background-remover'
 import { Chip, Field, Input } from '@/components/form'
 import { ApiError, apiUrl } from '@/lib/api'
 import {
@@ -108,11 +109,38 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
+  const { host: removerHost, removeBackground } = useBackgroundRemover()
+  // The photo as taken, while `photo` is its cut-out, so it can be put back.
+  const [originalPhoto, setOriginalPhoto] = useState<LocalPhoto | null>(null)
+  const [removal, setRemoval] = useState<RemovalStage | null>(null)
+
+  const cutOutBackground = async () => {
+    if (!photo) return
+    try {
+      const cutOut = await removeBackground(photo, setRemoval)
+      setOriginalPhoto(photo)
+      setPhoto(cutOut)
+    } catch (err) {
+      Alert.alert(
+        "Couldn't remove the background",
+        `${err instanceof Error ? err.message : 'Something went wrong.'} The original photo is kept.`
+      )
+    } finally {
+      setRemoval(null)
+    }
+  }
+
+  const restoreOriginalPhoto = () => {
+    setPhoto(originalPhoto)
+    setOriginalPhoto(null)
+  }
+
   const choosePhoto = async (source: PhotoSource) => {
     try {
       const picked = await pickPhoto(source)
       if (picked) {
         setPhoto(picked)
+        setOriginalPhoto(null)
         setErrors(({ photo: _, ...rest }) => rest)
       }
     } catch (err) {
@@ -194,8 +222,36 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
                     accessibilityLabel="The item's current photo"
                   />
                 ) : null}
+                {removal && (
+                  <View
+                    className="absolute inset-0 items-center justify-center gap-2 px-6"
+                    style={{ backgroundColor: colours.overlay }}
+                  >
+                    <ActivityIndicator color={colours.primary} />
+                    <Text className="text-center font-sans-medium text-sm text-foreground">
+                      {removal === 'loading-model' ? 'Getting ready…' : 'Removing the background…'}
+                    </Text>
+                    {removal === 'loading-model' && (
+                      <Text className="text-center font-sans text-xs text-muted-foreground">
+                        The first time, this downloads about 45 MB.
+                      </Text>
+                    )}
+                  </View>
+                )}
               </View>
-              <PhotoButtons onChoose={choosePhoto} replacing />
+              {photo && (
+                <Pressable
+                  onPress={originalPhoto ? restoreOriginalPhoto : cutOutBackground}
+                  disabled={removal !== null}
+                  accessibilityRole="button"
+                  className="min-h-12 items-center justify-center rounded-lg border border-border bg-card px-3 active:opacity-80"
+                >
+                  <Text className="font-sans-medium text-sm text-foreground">
+                    {originalPhoto ? 'Use the original photo' : 'Remove the background'}
+                  </Text>
+                </Pressable>
+              )}
+              <PhotoButtons onChoose={choosePhoto} replacing disabled={removal !== null} />
             </View>
           ) : (
             <PhotoButtons onChoose={choosePhoto} />
@@ -294,7 +350,7 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
 
         <Pressable
           onPress={save}
-          disabled={saving}
+          disabled={saving || removal !== null}
           accessibilityRole="button"
           className="min-h-12 flex-row items-center justify-center gap-2 rounded-lg bg-primary px-4 active:opacity-80"
         >
@@ -315,18 +371,25 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
           setErrors(({ category: _, ...rest }) => rest)
         }}
       />
+      {removerHost}
     </KeyboardAvoidingView>
   )
 }
 
-function PhotoButtons({ onChoose, replacing }: { onChoose: (source: PhotoSource) => void; replacing?: boolean }) {
+interface PhotoButtonsProps {
+  onChoose: (source: PhotoSource) => void
+  replacing?: boolean
+  disabled?: boolean
+}
+
+function PhotoButtons({ onChoose, replacing, disabled }: PhotoButtonsProps) {
   const button = 'min-h-12 flex-1 items-center justify-center rounded-lg border border-border bg-card px-3 active:opacity-80'
   return (
-    <View className="flex-row gap-3">
-      <Pressable onPress={() => onChoose('camera')} accessibilityRole="button" className={button}>
+    <View className={`flex-row gap-3 ${disabled ? 'opacity-50' : ''}`}>
+      <Pressable onPress={() => onChoose('camera')} disabled={disabled} accessibilityRole="button" className={button}>
         <Text className="font-sans-medium text-sm text-foreground">{replacing ? 'Retake' : 'Take a photo'}</Text>
       </Pressable>
-      <Pressable onPress={() => onChoose('library')} accessibilityRole="button" className={button}>
+      <Pressable onPress={() => onChoose('library')} disabled={disabled} accessibilityRole="button" className={button}>
         <Text className="font-sans-medium text-sm text-foreground">
           {replacing ? 'Choose another' : 'Choose from photos'}
         </Text>

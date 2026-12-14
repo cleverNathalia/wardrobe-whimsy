@@ -32,6 +32,41 @@ export interface ClothingItem {
   updatedAt: Timestamp
 }
 
+/** One item's place in an outfit's collage. See `collage.ts` for the coordinates. */
+export interface OutfitItem {
+  id: string
+  outfitId: string
+  clothingItemId: string
+  positionX: number
+  positionY: number
+  scale: number
+  rotation: number
+  zIndex: number
+}
+
+export interface OutfitItemWithClothingItem extends OutfitItem {
+  clothingItem: Pick<ClothingItem, 'id' | 'name' | 'category' | 'imageUrl'>
+}
+
+export interface Outfit {
+  id: string
+  wardrobeId: string
+  name: string
+  occasion: string | null
+  season: string | null
+  notes: string | null
+  tags: string[]
+  coverImageFileId: string | null
+  coverImageUrl: string | null
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+/** `GET /api/outfits` and `GET /api/outfits/:id`: an outfit with its items in paint order. */
+export interface OutfitWithItems extends Outfit {
+  items: OutfitItemWithClothingItem[]
+}
+
 /** `GET /api/wardrobes/default` — the signed-in user's wardrobe. */
 export interface DefaultWardrobe {
   wardrobeId: string

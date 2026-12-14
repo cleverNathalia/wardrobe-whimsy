@@ -1,4 +1,4 @@
-import type { OutfitItemWithClothingItem } from './wardrobe-types'
+import type { OutfitItemWithClothingItem } from './types'
 
 /**
  * Stage aspect ratio, width / height. Portrait, like a lookbook page — most
