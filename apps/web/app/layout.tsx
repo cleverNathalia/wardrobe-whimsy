@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { ClerkProvider } from '@clerk/nextjs'
+import { Analytics } from '@vercel/analytics/next'
 import { Toaster } from '@/components/ui/sonner'
 import './globals.css'
 
@@ -50,6 +51,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <body suppressHydrationWarning>
           {children}
           <Toaster richColors position="bottom-right" />
+          {/* Vercel Web Analytics: page views only, no cookies. Does nothing outside Vercel. */}
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>
