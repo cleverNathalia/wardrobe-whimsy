@@ -10,7 +10,7 @@ import {
   clamp,
   normaliseRotation,
   type CollagePlacement,
-} from '@/lib/collage'
+} from '@wardrobe-whimsy/api-client'
 import type { OutfitItemWithClothingItem } from '@/lib/wardrobe-types'
 
 /**

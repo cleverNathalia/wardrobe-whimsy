@@ -1,35 +1,34 @@
-import { Pressable, Text } from 'react-native'
-import { useAuth } from '@clerk/expo'
-import { Stack } from 'expo-router'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Tabs } from 'expo-router/tabs'
 import { colours } from '@/lib/theme'
 
+/** Wardrobe and Outfits, each a stack of its own so a tab keeps its place. */
 export default function AppLayout() {
-  const { signOut } = useAuth()
-
   return (
-    <Stack
+    <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colours.background },
-        headerTintColor: colours.foreground,
-        headerTitleStyle: { fontFamily: 'Newsreader_500Medium', fontSize: 22 },
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: colours.background },
+        headerShown: false,
+        tabBarActiveTintColor: colours.primary,
+        tabBarInactiveTintColor: colours.mutedForeground,
+        tabBarStyle: { backgroundColor: colours.background, borderTopColor: colours.muted },
+        tabBarLabelStyle: { fontFamily: 'Figtree_500Medium', fontSize: 12 },
+        sceneStyle: { backgroundColor: colours.background },
       }}
     >
-      <Stack.Screen
-        name="index"
+      <Tabs.Screen
+        name="(wardrobe)"
         options={{
-          title: 'Your wardrobe',
-          headerRight: () => (
-            <Pressable onPress={() => signOut()} accessibilityRole="button" hitSlop={12}>
-              <Text className="font-sans-medium text-sm text-muted-foreground">Sign out</Text>
-            </Pressable>
-          ),
+          title: 'Wardrobe',
+          tabBarIcon: ({ color, size }) => <Ionicons name="shirt-outline" color={String(color)} size={size} />,
         }}
       />
-      <Stack.Screen name="items/new" options={{ title: 'Add item' }} />
-      <Stack.Screen name="items/[id]/index" options={{ title: '' }} />
-      <Stack.Screen name="items/[id]/edit" options={{ title: 'Edit item' }} />
-    </Stack>
+      <Tabs.Screen
+        name="outfits"
+        options={{
+          title: 'Outfits',
+          tabBarIcon: ({ color, size }) => <Ionicons name="layers-outline" color={String(color)} size={size} />,
+        }}
+      />
+    </Tabs>
   )
 }

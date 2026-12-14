@@ -5,6 +5,11 @@ export interface LocalPhoto {
   uri: string
   width: number
   height: number
+  /**
+   * A background-removed cut-out. It's already at upload size, and must not be
+   * re-saved as a JPEG, which would throw away its transparency.
+   */
+  cutOut?: boolean
 }
 
 export type PhotoSource = 'camera' | 'library'
@@ -29,10 +34,11 @@ export class PhotoToolsMissingError extends Error {
 }
 
 /*
- * The picker and resizer are native modules, loaded only when a photo is
- * actually taken or saved. Imported at the top, a missing native module would
- * crash the whole screen on open — as a missing ExpoCrypto once crashed the
- * sign-in screen — instead of showing a message when the button is tapped.
+ * The picker, resizer and file system are native modules, loaded only when a
+ * photo is actually taken or saved. Imported at the top, a missing native
+ * module would crash the whole screen on open — as a missing ExpoCrypto once
+ * crashed the sign-in screen — instead of showing a message when the button
+ * is tapped.
  */
 async function load<T>(importer: () => Promise<T>): Promise<T> {
   try {
@@ -67,25 +73,52 @@ export async function pickPhoto(source: PhotoSource): Promise<LocalPhoto | null>
 const MAX_EDGE = 1600
 
 /**
- * Shrinks a photo to what the server would keep anyway, as a JPEG. A phone
- * camera's original is often bigger than the 4.5 MB a request to the web app
- * can carry, and sending pixels the server throws away is slow on mobile data.
- *
- * Returns it as a file that can go straight into FormData. Expo's fetch only
- * takes real files there: React Native's old `{ uri, name, type }` stand-in
- * fails with "Unsupported FormDataPart implementation".
+ * The photo at the size the server would keep anyway, turned the right way
+ * up, as a JPEG. A phone camera's original is often bigger than the 4.5 MB a
+ * request to the web app can carry, and sending pixels the server throws away
+ * is slow on mobile data.
  */
-export async function preparePhotoForUpload(photo: LocalPhoto): Promise<Blob> {
-  const [{ ImageManipulator, SaveFormat }, { File }] = await Promise.all([
-    load(() => import('expo-image-manipulator')),
-    load(() => import('expo-file-system')),
-  ])
+async function shrink(photo: LocalPhoto, base64: boolean) {
+  const { ImageManipulator, SaveFormat } = await load(() => import('expo-image-manipulator'))
 
   const context = ImageManipulator.manipulate(photo.uri)
   if (Math.max(photo.width, photo.height) > MAX_EDGE) {
     context.resize(photo.width >= photo.height ? { width: MAX_EDGE } : { height: MAX_EDGE })
   }
   const image = await context.renderAsync()
-  const { uri } = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85 })
+  return image.saveAsync({ format: SaveFormat.JPEG, compress: 0.85, base64 })
+}
+
+/**
+ * The photo as a file that can go straight into FormData. Expo's fetch only
+ * takes real files there: React Native's old `{ uri, name, type }` stand-in
+ * fails with "Unsupported FormDataPart implementation".
+ */
+export async function preparePhotoForUpload(photo: LocalPhoto): Promise<Blob> {
+  const { File } = await load(() => import('expo-file-system'))
+  if (photo.cutOut) return new File(photo.uri)
+
+  const { uri } = await shrink(photo, false)
   return new File(uri)
+}
+
+/** The shrunk photo as a data: URL, to hand to the background remover. */
+export async function photoAsDataUrl(photo: LocalPhoto): Promise<{ dataUrl: string; width: number; height: number }> {
+  const { base64, width, height } = await shrink(photo, true)
+  if (!base64) throw new Error('Could not read the photo.')
+  return { dataUrl: `data:image/jpeg;base64,${base64}`, width, height }
+}
+
+/** Saves a cut-out the background remover sent back (a data: URL) as a file. */
+export async function saveCutOut(dataUrl: string, width: number, height: number): Promise<LocalPhoto> {
+  const { File, Paths } = await load(() => import('expo-file-system'))
+
+  const match = /^data:image\/(webp|png);base64,(.+)$/.exec(dataUrl)
+  if (!match) throw new Error('The cut-out came back in a format the app could not read.')
+  const [, extension, base64] = match
+
+  const file = new File(Paths.cache, `cut-out-${Date.now()}.${extension}`)
+  file.create()
+  await file.write(base64, { encoding: 'base64' })
+  return { uri: file.uri, width, height, cutOut: true }
 }

@@ -1,5 +1,5 @@
 import { AppImage as Image } from '@/components/ui/app-image'
-import { BASE_ITEM_FRACTION, STAGE_ASPECT, layoutFor } from '@/lib/collage'
+import { BASE_ITEM_FRACTION, STAGE_ASPECT, layoutFor } from '@wardrobe-whimsy/api-client'
 import type { OutfitItemWithClothingItem } from '@/lib/wardrobe-types'
 
 interface CollagePreviewProps {

@@ -1,41 +1,22 @@
-import type { ClothingItem, ImageSource, PackingLimits, Timestamp } from '@wardrobe-whimsy/api-client'
+import type {
+  ImageSource,
+  OutfitWithItems,
+  PackingLimits,
+  Timestamp,
+} from '@wardrobe-whimsy/api-client'
 import type { PackingList, TripRecap, TripStatus } from './trips/packing-list'
 
 // Shared with the mobile app, so they live in packages/api-client.
-export type { ClothingItem, ImageSource, ItemStatus, Timestamp } from '@wardrobe-whimsy/api-client'
-
-export interface OutfitItem {
-  id: string
-  outfitId: string
-  clothingItemId: string
-  positionX: number
-  positionY: number
-  scale: number
-  rotation: number
-  zIndex: number
-}
-
-export interface OutfitItemWithClothingItem extends OutfitItem {
-  clothingItem: Pick<ClothingItem, 'id' | 'name' | 'category' | 'imageUrl'>
-}
-
-export interface Outfit {
-  id: string
-  wardrobeId: string
-  name: string
-  occasion: string | null
-  season: string | null
-  notes: string | null
-  tags: string[]
-  coverImageFileId: string | null
-  coverImageUrl: string | null
-  createdAt: Timestamp
-  updatedAt: Timestamp
-}
-
-export interface OutfitWithItems extends Outfit {
-  items: OutfitItemWithClothingItem[]
-}
+export type {
+  ClothingItem,
+  ImageSource,
+  ItemStatus,
+  Outfit,
+  OutfitItem,
+  OutfitItemWithClothingItem,
+  OutfitWithItems,
+  Timestamp,
+} from '@wardrobe-whimsy/api-client'
 
 export interface WearLog {
   id: string

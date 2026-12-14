@@ -10,7 +10,7 @@ import {
   reorderLayer,
   type CollagePlacement,
 } from './collage'
-import type { OutfitItemWithClothingItem } from './wardrobe-types'
+import type { OutfitItemWithClothingItem } from './types'
 
 const placement = (clothingItemId: string, zIndex: number, overrides: Partial<CollagePlacement> = {}) => ({
   clothingItemId,
