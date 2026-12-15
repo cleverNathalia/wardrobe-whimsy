@@ -28,11 +28,3 @@ export function newCombinations<T extends { items: Array<{ id: string; category:
     return true
   })
 }
-
-/**
- * Every top with every bottom, plus each one-piece on its own: the most
- * distinct outfits these items can make, ignoring shoes and extras.
- */
-export function possibleCombinations(baseCounts: { top: number; bottom: number; onePiece: number }): number {
-  return baseCounts.top * baseCounts.bottom + baseCounts.onePiece
-}

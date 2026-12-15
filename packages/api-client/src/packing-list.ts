@@ -4,7 +4,7 @@ import {
   categoryGroup,
   type PackingGroup,
   type PackingLimits,
-} from '@wardrobe-whimsy/api-client'
+} from './schemas'
 
 /**
  * Turns a trip's outfits and per-item state into its packing list. Pure — no
@@ -188,4 +188,12 @@ export function buildTripRecap(
 
 function dayKey(date: Date): string {
   return date.toISOString().slice(0, 10)
+}
+
+/**
+ * Every top with every bottom, plus each one-piece on its own: the most
+ * distinct outfits these items can make, ignoring shoes and extras.
+ */
+export function possibleCombinations(baseCounts: { top: number; bottom: number; onePiece: number }): number {
+  return baseCounts.top * baseCounts.bottom + baseCounts.onePiece
 }

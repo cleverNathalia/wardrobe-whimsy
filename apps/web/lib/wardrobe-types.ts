@@ -1,10 +1,4 @@
-import type {
-  ImageSource,
-  OutfitWithItems,
-  PackingLimits,
-  Timestamp,
-} from '@wardrobe-whimsy/api-client'
-import type { PackingList, TripRecap, TripStatus } from './trips/packing-list'
+import type { Look, OutfitWithItems, Timestamp } from '@wardrobe-whimsy/api-client'
 
 // Shared with the mobile app, so they live in packages/api-client.
 export type {
@@ -15,28 +9,13 @@ export type {
   OutfitItem,
   OutfitItemWithClothingItem,
   OutfitWithItems,
+  SuggestionResult,
   Timestamp,
+  Trip,
+  TripDetail,
+  WearLog,
+  Look,
 } from '@wardrobe-whimsy/api-client'
-
-export interface WearLog {
-  id: string
-  outfitId: string
-  wornAt: string
-  notes: string | null
-}
-
-export interface Look {
-  id: string
-  wardrobeId: string
-  outfitId: string | null
-  imageUrl: string
-  imageFileId: string
-  imageSource: ImageSource
-  notes: string | null
-  wornAt: Timestamp
-  createdAt: Timestamp
-  updatedAt: Timestamp
-}
 
 /** A look plus the outfit it was linked to, if any. */
 export interface LookWithOutfit extends Look {
@@ -73,32 +52,3 @@ export interface ColourComboWithOutfits extends ColourCombo {
   outfits: OutfitWithItems[]
 }
 
-/** A packing plan: a set of outfits, plus items added on their own. */
-export interface Trip {
-  id: string
-  wardrobeId: string
-  name: string
-  notes: string | null
-  /** Midnight UTC on the day; both set or both null. */
-  startDate: Timestamp | null
-  endDate: Timestamp | null
-  /** Per packing group; a group left out has no limit. */
-  limits: PackingLimits
-  status: TripStatus
-  /** Days the trip spans, counting both ends; null without dates. */
-  days: number | null
-  outfitIds: string[]
-  /** The packing list worked out from the outfits and per-item state. */
-  packingList: PackingList
-  createdAt: Timestamp
-  updatedAt: Timestamp
-}
-
-/** A trip with its outfits in full, and what was worn once it has started. */
-export interface TripDetail extends Trip {
-  outfits: OutfitWithItems[]
-  /** Outfits worn during the trip's dates. Empty while it is upcoming. */
-  wornOutfitIds: string[]
-  /** Only once the trip is over. */
-  recap: TripRecap | null
-}

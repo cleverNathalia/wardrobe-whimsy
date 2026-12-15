@@ -34,7 +34,8 @@
           "cameraPermission": "Wardrobe Whimsy uses the camera so you can photograph clothes for your wardrobe.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "scheme": "wardrobewhimsy",
     "experiments": {

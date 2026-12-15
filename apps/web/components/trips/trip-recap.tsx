@@ -1,4 +1,4 @@
-import type { TripRecap as TripRecapData } from '@/lib/trips/packing-list'
+import type { TripRecap as TripRecapData } from '@wardrobe-whimsy/api-client'
 
 /** After the trip: what got worn, and what came along for nothing. */
 export function TripRecap({ recap }: { recap: TripRecapData }) {

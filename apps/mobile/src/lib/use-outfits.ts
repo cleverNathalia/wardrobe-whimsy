@@ -34,15 +34,16 @@ export function useOutfit(outfitId: string) {
 /** The details the outfit form collects. Tags aren't edited on the phone. */
 export type OutfitDetails = Required<Pick<OutfitCreate, 'name' | 'occasion' | 'season' | 'notes' | 'itemIds'>>
 
+/** Creates an outfit. With a `tripId`, it's added to that trip as well. */
 export function useCreateOutfit() {
   const api = useApi()
 
   return useCallback(
-    (wardrobeId: string, details: OutfitDetails) =>
+    (wardrobeId: string, details: Partial<OutfitDetails> & Pick<OutfitDetails, 'name' | 'itemIds'>, tripId?: string) =>
       api<OutfitWithItems>('/api/outfits', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...details, wardrobeId, tags: [] }),
+        body: JSON.stringify({ ...details, wardrobeId, tags: [], ...(tripId && { tripId }) }),
       }),
     [api]
   )

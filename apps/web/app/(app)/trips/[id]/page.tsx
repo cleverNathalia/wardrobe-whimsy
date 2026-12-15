@@ -5,7 +5,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { getTrip } from '@/lib/trips'
 import { listClothingItems, suggestOutfitName } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
-import { formatTripDates, TRIP_STATUS_LABELS } from '@/lib/trips/format'
+import { formatTripDates, TRIP_STATUS_LABELS } from '@wardrobe-whimsy/api-client'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PackingList } from '@/components/trips/packing-list'
@@ -13,7 +13,7 @@ import { LooseItemAdder } from '@/components/trips/loose-item-adder'
 import { TripOutfits } from '@/components/trips/trip-outfits'
 import { TripRecap } from '@/components/trips/trip-recap'
 import { TripSuggestions } from '@/components/trips/trip-suggestions'
-import { possibleCombinations } from '@/lib/suggestions/new-combinations'
+import { possibleCombinations } from '@wardrobe-whimsy/api-client'
 
 interface Props {
   params: Promise<{ id: string }>

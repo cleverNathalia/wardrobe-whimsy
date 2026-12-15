@@ -13,3 +13,15 @@ export function formatWearDay(day: string): string {
     timeZone: 'UTC',
   })
 }
+
+/**
+ * Today, or another moment, as the user's own calendar day (`YYYY-MM-DD`).
+ *
+ * Built from local parts, not toISOString(), which shifts to UTC and can land
+ * on the previous or next day. "Wore it today" has to mean the user's today.
+ */
+export function localDay(date: Date = new Date()): string {
+  const month = `${date.getMonth() + 1}`.padStart(2, '0')
+  const day = `${date.getDate()}`.padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
