@@ -3,6 +3,7 @@ import {
   clamp,
   compactLayers,
   initialPlacement,
+  itemAt,
   layoutFor,
   normalisePlacement,
   normaliseRotation,
@@ -136,5 +137,45 @@ describe('reorderLayer', () => {
     expect(reorderLayer(stack, 'c', 'forward')).toBe(stack)
     expect(reorderLayer(stack, 'a', 'backward')).toBe(stack)
     expect(reorderLayer(stack, 'nope', 'forward')).toBe(stack)
+  })
+})
+
+describe('itemAt', () => {
+  // At scale 1 an item is 0.32 of the stage wide, so 0.16 either side of its centre.
+  it('finds the item under the point', () => {
+    const placements = [placement('a', 0, { positionX: 0.25, positionY: 0.25 })]
+    expect(itemAt(placements, 0.25, 0.25)).toBe('a')
+    expect(itemAt(placements, 0.4, 0.25)).toBe('a')
+    expect(itemAt(placements, 0.42, 0.25)).toBeNull()
+  })
+
+  it('measures height in stage widths, so the item is square on the taller stage', () => {
+    const placements = [placement('a', 0, { positionX: 0.5, positionY: 0.5 })]
+    // 0.16 of the width is 0.12 of the height on a 3:4 stage.
+    expect(itemAt(placements, 0.5, 0.5 + 0.11)).toBe('a')
+    expect(itemAt(placements, 0.5, 0.5 + 0.13)).toBeNull()
+  })
+
+  it('prefers the item on top where they overlap', () => {
+    const placements = [placement('back', 0), placement('front', 1)]
+    expect(itemAt(placements, 0.5, 0.5)).toBe('front')
+  })
+
+  it('allows for scale', () => {
+    const placements = [placement('a', 0, { scale: 2 })]
+    expect(itemAt(placements, 0.5 + 0.3, 0.5)).toBe('a')
+    expect(itemAt(placements, 0.5 + 0.33, 0.5)).toBeNull()
+  })
+
+  it('allows for rotation', () => {
+    const placements = [placement('a', 0, { rotation: 45 })]
+    // Just inside an upright square's corner, but outside the turned one.
+    expect(itemAt(placements, 0.5 + 0.15, 0.5 - 0.15 * 0.75)).toBeNull()
+    // Along the diagonal of the turned square, beyond where the upright one ends.
+    expect(itemAt(placements, 0.5 + 0.2, 0.5)).toBe('a')
+  })
+
+  it('is null on an empty spot', () => {
+    expect(itemAt([placement('a', 0, { positionX: 0.2, positionY: 0.2 })], 0.9, 0.9)).toBeNull()
   })
 })
