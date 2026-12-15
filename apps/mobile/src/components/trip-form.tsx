@@ -8,9 +8,9 @@ import {
   type PackingGroup,
   type PackingLimits,
 } from '@wardrobe-whimsy/api-client'
-import { Collage } from '@/components/collage'
 import { DateField } from '@/components/date-field'
 import { Field, Input } from '@/components/form'
+import { OutfitMultiSelect } from '@/components/outfit-multi-select'
 import type { TripDetails } from '@/lib/use-trips'
 
 interface TripFormProps {
@@ -39,9 +39,6 @@ export function TripForm({ outfits, initial, submitLabel, onSubmit }: TripFormPr
   const [outfitIds, setOutfitIds] = useState<string[]>(initial?.outfitIds ?? [])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
-
-  const toggleOutfit = (id: string) =>
-    setOutfitIds((current) => (current.includes(id) ? current.filter((x) => x !== id) : [...current, id]))
 
   const save = async () => {
     const details: TripDetails = {
@@ -105,36 +102,7 @@ export function TripForm({ outfits, initial, submitLabel, onSubmit }: TripFormPr
           {outfits.length === 0 ? (
             <Text className="font-sans text-sm text-muted-foreground">No outfits yet. Make some in the Outfits tab.</Text>
           ) : (
-            <View className="flex-row flex-wrap gap-2">
-              {outfits.map((outfit) => {
-                const selected = outfitIds.includes(outfit.id)
-                return (
-                  <Pressable
-                    key={outfit.id}
-                    onPress={() => toggleOutfit(outfit.id)}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: selected }}
-                    accessibilityLabel={outfit.name}
-                    style={{ width: '31%' }}
-                    className={`overflow-hidden rounded-lg border-2 bg-card active:opacity-80 ${
-                      selected ? 'border-primary' : 'border-transparent'
-                    }`}
-                  >
-                    <View className="overflow-hidden bg-muted">
-                      <Collage items={outfit.items} />
-                    </View>
-                    {selected && (
-                      <View className="absolute right-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-primary">
-                        <Text className="font-sans-semibold text-xs text-primary-foreground">✓</Text>
-                      </View>
-                    )}
-                    <Text numberOfLines={1} className="px-1.5 py-1 font-sans text-xs text-foreground">
-                      {outfit.name}
-                    </Text>
-                  </Pressable>
-                )
-              })}
-            </View>
+            <OutfitMultiSelect outfits={outfits} selected={outfitIds} onChange={setOutfitIds} />
           )}
         </Field>
 
