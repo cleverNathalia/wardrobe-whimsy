@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { AlertTriangle, Check, X } from 'lucide-react'
 import { AppImage as Image } from '@/components/ui/app-image'
 import { cn } from '@/lib/utils'
-import { packingHeadline } from '@wardrobe-whimsy/api-client'
+import { packingHeadline, smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import type { PackingList as PackingListData, PackingListGroup, PackingListItem } from '@wardrobe-whimsy/api-client'
 
 interface PackingListProps {
@@ -164,7 +164,7 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
                 </span>
               </button>
               <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-muted">
-                <Image src={item.imageUrl} alt="" fill sizes="48px" className="object-cover" />
+                <Image src={smallPhotoUrl(item.imageUrl)} alt="" fill sizes="48px" className="object-cover" />
               </div>
               <div className="min-w-0 flex-1">
                 <p className={cn('truncate text-sm font-medium', packed ? 'text-muted-foreground line-through' : 'text-foreground')}>

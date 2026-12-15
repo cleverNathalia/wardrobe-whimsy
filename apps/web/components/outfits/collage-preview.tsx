@@ -1,5 +1,5 @@
 import { AppImage as Image } from '@/components/ui/app-image'
-import { BASE_ITEM_FRACTION, STAGE_ASPECT, layoutFor } from '@wardrobe-whimsy/api-client'
+import { BASE_ITEM_FRACTION, STAGE_ASPECT, layoutFor, smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import type { OutfitItemWithClothingItem } from '@/lib/wardrobe-types'
 
 interface CollagePreviewProps {
@@ -42,7 +42,7 @@ export function CollagePreview({ items, sizes = '(max-width: 640px) 50vw, 33vw' 
             }}
           >
             <Image
-              src={item.clothingItem.imageUrl}
+              src={smallPhotoUrl(item.clothingItem.imageUrl)}
               alt=""
               fill
               sizes={sizes}

@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { AppImage as Image } from '@/components/ui/app-image'
+import { smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
@@ -62,7 +63,7 @@ export function ItemPickerGrid({ items, selectedIds, onChange }: ItemPickerGridP
                 )}
               >
                 <div className="aspect-square relative bg-muted">
-                  <Image src={item.imageUrl} alt={item.name} fill className="object-cover" sizes="160px" />
+                  <Image src={smallPhotoUrl(item.imageUrl)} alt={item.name} fill className="object-cover" sizes="160px" />
                   {selected && (
                     <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                       <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">

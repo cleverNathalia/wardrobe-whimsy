@@ -1,6 +1,7 @@
 'use client'
 
 import { AppImage as Image } from '@/components/ui/app-image'
+import { smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Heart, ImageOff } from 'lucide-react'
@@ -27,7 +28,7 @@ export function ClothingItemCard({ item }: ClothingItemCardProps) {
           </div>
         ) : (
           <Image
-            src={item.imageUrl}
+            src={smallPhotoUrl(item.imageUrl)}
             alt={item.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"

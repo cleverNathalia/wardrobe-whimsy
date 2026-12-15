@@ -2,6 +2,7 @@
 
 import { useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { AppImage as Image } from '@/components/ui/app-image'
+import { smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import { cn } from '@/lib/utils'
 import {
   BASE_ITEM_FRACTION,
@@ -176,7 +177,7 @@ export function CollageItem({
       }}
     >
       <Image
-        src={item.clothingItem.imageUrl}
+        src={smallPhotoUrl(item.clothingItem.imageUrl)}
         alt={item.clothingItem.name}
         fill
         draggable={false}
