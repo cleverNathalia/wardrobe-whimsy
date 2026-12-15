@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { comboDisplayName } from '@/lib/colour-names'
+import { comboDisplayName } from '@wardrobe-whimsy/api-client'
 
 interface SwatchStripProps {
   hexes: string[]

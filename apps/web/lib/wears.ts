@@ -1,5 +1,6 @@
 import { prisma } from './prisma'
 import { getWardrobe, imageUrlFor, startOfUtcDay } from './wardrobe-db'
+import type { DashboardStats } from '@wardrobe-whimsy/api-client'
 
 /**
  * Two things record that an outfit was worn: a wear log ("Wore it", no photo)
@@ -50,22 +51,7 @@ function bump(tallies: Map<string, Tally>, id: string, day: string) {
   tallies.set(id, tally)
 }
 
-export interface DashboardStats {
-  totals: {
-    items: number
-    outfits: number
-    wearsThisMonth: number
-    wearsLastMonth: number
-  }
-  recentlyWorn: Array<{ outfitId: string; outfitName: string; day: string }>
-  mostWornOutfits: Array<{ outfitId: string; name: string; count: number; lastWorn: string }>
-  mostWornItems: Array<{ itemId: string; name: string; imageUrl: string; count: number; lastWorn: string }>
-  notWornLately: {
-    /** How many active items qualify, of which `items` is the oldest few. */
-    total: number
-    items: Array<{ itemId: string; name: string; imageUrl: string; lastWorn: string | null }>
-  }
-}
+export type { DashboardStats }
 
 /**
  * Everything the dashboard shows, computed fresh on each request so the

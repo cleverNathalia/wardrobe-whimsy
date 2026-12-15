@@ -4,8 +4,7 @@ import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ImagePlus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { averageColourAt } from '@/lib/colour-sampling'
-import { nearestColourName } from '@/lib/colour-names'
+import { averageColourAt, nearestColourName } from '@wardrobe-whimsy/api-client'
 
 /** Plenty to tap accurately on, without holding a 12MP photo's pixels in memory. */
 const MAX_EDGE = 1200
