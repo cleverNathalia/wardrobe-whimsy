@@ -334,7 +334,7 @@ function EditableItem({ placement, imagePath, stageWidth, stageHeight, selected,
         animatedStyle,
       ]}
     >
-      <AuthedImage path={imagePath} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+      <AuthedImage size="small" path={imagePath} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
       {selected && (
         <View
           style={{

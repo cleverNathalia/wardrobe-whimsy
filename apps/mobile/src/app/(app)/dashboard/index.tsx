@@ -176,7 +176,7 @@ function Count({ value }: { value: number }) {
 function Thumb({ path }: { path: string }) {
   return (
     <View className="h-10 w-10 overflow-hidden rounded-md bg-muted">
-      <AuthedImage path={path} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+      <AuthedImage size="small" path={path} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
     </View>
   )
 }

@@ -51,7 +51,7 @@ export function Collage({ items }: { items: OutfitItemWithClothingItem[] }) {
                 transform: [{ rotate: `${placement.rotation}deg` }, { scale: placement.scale }],
               }}
             >
-              <AuthedImage
+              <AuthedImage size="small"
                 path={item.clothingItem.imageUrl}
                 contentFit="contain"
                 style={{ flex: 1 }}

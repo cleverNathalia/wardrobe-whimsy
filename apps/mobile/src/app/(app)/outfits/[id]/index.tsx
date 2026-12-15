@@ -112,7 +112,7 @@ export default function OutfitScreen() {
             className="overflow-hidden rounded-lg border border-border bg-card active:opacity-80"
           >
             <View className="aspect-square bg-muted">
-              <AuthedImage
+              <AuthedImage size="small"
                 path={clothingItem.imageUrl}
                 contentFit="cover"
                 style={{ flex: 1 }}

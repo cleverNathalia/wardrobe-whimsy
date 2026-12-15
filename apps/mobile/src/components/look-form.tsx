@@ -70,7 +70,7 @@ export function LookForm({ outfits, initial, existingImagePath, submitLabel, onS
               {photo ? (
                 <Image source={{ uri: photo.uri }} contentFit="contain" style={{ flex: 1 }} accessibilityLabel="The chosen photo" />
               ) : existingImagePath ? (
-                <AuthedImage
+                <AuthedImage size="full"
                   path={existingImagePath}
                   contentFit="contain"
                   style={{ flex: 1 }}
