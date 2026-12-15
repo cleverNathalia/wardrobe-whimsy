@@ -539,7 +539,7 @@ editing on mobile is a stretch goal for a later phase** — the mobile app shows
 collages read-only (rendered from the same `OutfitItem` data) until/unless a native
 gesture-based editor (Reanimated + Gesture Handler) is built; this is an explicit,
 deliberate scope cut rather than a gap, given the mobile app's goal is breadth of core
-flows, not full parity.
+flows, not full parity. *(Since built: see Phase 3b in the progress tracker.)*
 **Phase 6 — Dashboard** — wear logs + stats (web + mobile).
 **Phase 7 — Suggestions** — AI outfit-suggestion service placeholder + interface,
 consumed by both clients.
@@ -983,11 +983,19 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
 - [x] Phase 3 — Google Photos Picker import (web) — import pipeline unchanged, its
       upload target moved from Cloudinary to the user's Drive on 2026-07-31.
 - [ ] Phase 3b — Mobile app bootstrap (Expo, Clerk Expo, shared API, manual upload + Google import handoff).
-      GitHub issue #4. First part done: Expo app with sign-in, wardrobe list and item
-      detail, `GET /api/wardrobes/default`, and response types shared through
-      `packages/api-client`. Still to do: upload from the phone (`expo-image-picker` +
-      permission strings), the Google Photos handoff.
-      Also owed once 3b lands: the Trips packing checklist screen (Phase 11).
+      GitHub issue #4. The phone app now does everything the website does, each part
+      tested by hand on Android in Expo Go against the live site:
+  - [x] Foundation: sign-in (email code), wardrobe list, item page — PRs #54, #55, #57
+  - [x] Add items from the camera or gallery — PR #58
+  - [x] Edit and delete items — PR #59
+  - [x] Outfits, plus background removal (RMBG-1.4 in a hidden WebView) — PR #60
+  - [x] Wear logging and trips, including the packing checklist — PR #61
+  - [x] Looks — PR #62
+  - [x] Dashboard and colour combos (sampling a colour from a photo) — PR #63
+  - [x] Collage arranging (drag, pinch, twist, layers) — this PR
+  - [ ] Still to do: Google sign-in (stalls in Expo Go; retry in an EAS build), an
+        installable EAS build, iOS testing, and the Google Photos handoff (waits on the
+        Picker scope passing Google's verification, as on the website).
 - [x] Phase 4 — Outfits — **reworked 2026-07-31**: outfit item photos moved to Drive.
       Outfit and wear-log rows stayed in Postgres.
 - [x] Phase 5 — Looks (photo of yourself; optional outfit link) — GitHub issue #14.
@@ -995,9 +1003,11 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
 - [x] Phase 5 — Collage builder (web-first; mobile read-only) — GitHub issue #6.
       Merged 2026-09-21 via PR #28: DOM + pointer events, normalised coordinates,
       live-rendered covers, PNG export. Outfit pictures in Drive added via PR #31.
-      Mobile read-only rendering waits on Phase 3b.
-- [x] Phase 6 — Dashboard / wear logs / stats — GitHub issue #7. Web only; mobile waits
-      on Phase 3b (`GET /api/dashboard` is ready for it). A Look linked to an outfit
+      On the phone: read-only collages since PR #60, and a touch editor in the
+      collage PR (see Phase 3b). Saving there doesn't refresh the outfit's picture in
+      Drive, which is drawn by the browser; the next save on the website does.
+- [x] Phase 6 — Dashboard / wear logs / stats — GitHub issue #7. On the phone since
+      PRs #61 (wear logs) and #63 (dashboard, through `GET /api/dashboard`). A Look linked to an outfit
       counts as a wear alongside "Wore it" logs, once per outfit per day.
 - [x] Phase 7 — Outfit suggestions (rule-based — no AI model yet) — GitHub issue #8. `OutfitSuggester` in
       `apps/web/lib/suggestions/` is the contract; a rule-based stand-in fills slots by
@@ -1007,9 +1017,10 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
 - [x] Phase 10 — Colour Combos (palette tab, picker + image sampling, outfits linked many-to-many).
       Part 1 (combos, picker, outfit links) merged 2026-10-25 via PR #38; part 2 (sample a
       colour from a photo on the device — 5×5 average, photo never uploaded) built 2026-10-25.
+      On the phone since PR #63.
 - [ ] Phase 11 — Trips (packing plans built from outfits; counts, soft limits, packed
       checklist, worn-during-trip recap). GitHub issue #43. Specced 2026-11-26.
   - [x] 11a — Scrollable bottom nav (Trips makes eight slots) — PR #46
   - [x] 11b — Trips core (schema, API, packing list, gallery + trip page) — PR #48, live 2026-11-27
   - [x] 11c — Suggest outfits from the trip's items ("Mix and match" on the trip page)
-  - [ ] Mobile: native packing checklist — waits on Phase 3b
+  - [x] Mobile: native packing checklist — PR #61
