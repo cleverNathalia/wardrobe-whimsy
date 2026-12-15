@@ -100,6 +100,11 @@ export interface Look {
   updatedAt: Timestamp
 }
 
+/** `GET /api/looks` and `/api/looks/:id`: a look plus the outfit it was linked to, if any. */
+export interface LookWithOutfit extends Look {
+  outfit: OutfitWithItems | null
+}
+
 /** A packing plan: a set of outfits, plus items added on their own. */
 export interface Trip {
   id: string

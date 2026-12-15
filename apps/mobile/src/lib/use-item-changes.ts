@@ -1,33 +1,13 @@
 import { useCallback } from 'react'
 import type { ClothingItem, ClothingItemCreate, ClothingItemUpdate } from '@wardrobe-whimsy/api-client'
 import { useApi } from './api'
-import { preparePhotoForUpload, type LocalPhoto } from './photo'
+import type { LocalPhoto } from './photo'
+import { useUploadPhoto } from './use-upload-photo'
 
 export type NewItemDetails = Omit<ClothingItemCreate, 'imageFileId' | 'imageSource'>
 export type ItemDetailsUpdate = Omit<ClothingItemUpdate, 'imageFileId' | 'imageSource'>
 
 const itemPath = (itemId: string, wardrobeId: string) => `/api/clothing-items/${itemId}?wardrobeId=${wardrobeId}`
-
-/**
- * Sends a photo to the user's Drive, as the website does, and returns the
- * file's id. Only called on save, so backing out of a form leaves nothing in
- * Drive.
- */
-function useUploadPhoto() {
-  const api = useApi()
-
-  return useCallback(
-    async (wardrobeId: string, photo: LocalPhoto): Promise<string> => {
-      const file = await preparePhotoForUpload(photo)
-      const form = new FormData()
-      form.append('wardrobeId', wardrobeId)
-      form.append('file', file)
-      const { imageFileId } = await api<{ imageFileId: string }>('/api/drive/upload', { method: 'POST', body: form })
-      return imageFileId
-    },
-    [api]
-  )
-}
 
 /** Saves a new item: the photo goes to Drive first, then the item points at it. */
 export function useCreateItem() {

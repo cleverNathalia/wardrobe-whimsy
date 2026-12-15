@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Tabs } from 'expo-router/tabs'
 import { colours } from '@/lib/theme'
 
-/** Wardrobe, Outfits and Trips, each a stack of its own so a tab keeps its place. */
+/** Wardrobe, Outfits, Looks and Trips, each a stack of its own so a tab keeps its place. */
 export default function AppLayout() {
   return (
     <Tabs
@@ -27,6 +27,13 @@ export default function AppLayout() {
         options={{
           title: 'Outfits',
           tabBarIcon: ({ color, size }) => <Ionicons name="layers-outline" color={String(color)} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="looks"
+        options={{
+          title: 'Looks',
+          tabBarIcon: ({ color, size }) => <Ionicons name="camera-outline" color={String(color)} size={size} />,
         }}
       />
       <Tabs.Screen
