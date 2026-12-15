@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Camera, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { nearestColourName } from '@/lib/colour-names'
+import { nearestColourName } from '@wardrobe-whimsy/api-client'
 import type { SwatchSource } from '@/lib/wardrobe-types'
 import { ImageColourSampler } from './image-colour-sampler'
 

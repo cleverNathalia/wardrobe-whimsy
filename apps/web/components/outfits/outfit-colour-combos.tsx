@@ -7,7 +7,7 @@ import { toast } from 'sonner'
 import { Check, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SwatchStrip } from '@/components/colour-combos/swatch-strip'
-import { comboDisplayName } from '@/lib/colour-names'
+import { comboDisplayName } from '@wardrobe-whimsy/api-client'
 import { cn } from '@/lib/utils'
 import type { ColourCombo } from '@/lib/wardrobe-types'
 

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { SwatchStrip } from './swatch-strip'
-import { comboDisplayName } from '@/lib/colour-names'
+import { comboDisplayName } from '@wardrobe-whimsy/api-client'
 import type { ColourCombo } from '@/lib/wardrobe-types'
 
 /** The swatch strip is the card's whole picture — a combo has nothing else to show. */

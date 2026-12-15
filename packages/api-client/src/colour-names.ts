@@ -5,7 +5,7 @@
  * Deliberately a short list of names people actually use for clothes, not the
  * 140 CSS names — "Mustard" is useful here, "PapayaWhip" is not.
  */
-const NAMED_COLOURS: ReadonlyArray<readonly [name: string, hex: string]> = [
+export const NAMED_COLOURS: ReadonlyArray<readonly [name: string, hex: string]> = [
   ['Black', '#000000'],
   ['Charcoal', '#36454f'],
   ['Grey', '#8e8e8e'],

@@ -141,3 +141,51 @@ export interface SuggestionResult {
   /** The suggested items in full, so the UI can show them without a second fetch. */
   items: ClothingItem[]
 }
+
+export type SwatchSource = 'picker' | 'image'
+
+export interface ColourSwatch {
+  id: string
+  /** Lowercase six-digit hex, e.g. "#4f7942". */
+  hex: string
+  label: string | null
+  source: SwatchSource
+  order: number
+}
+
+/** A hand-built palette that outfits can be linked to. */
+export interface ColourCombo {
+  id: string
+  wardrobeId: string
+  /** Optional — see comboDisplayName for what an unnamed combo is called. */
+  name: string | null
+  notes: string | null
+  /** In display order. */
+  swatches: ColourSwatch[]
+  outfitIds: string[]
+  createdAt: Timestamp
+  updatedAt: Timestamp
+}
+
+/** A combo with its linked outfits in full, for drawing their collages. */
+export interface ColourComboWithOutfits extends ColourCombo {
+  outfits: OutfitWithItems[]
+}
+
+/** `GET /api/dashboard`: the wardrobe at a glance. Days are `YYYY-MM-DD`. */
+export interface DashboardStats {
+  totals: {
+    items: number
+    outfits: number
+    wearsThisMonth: number
+    wearsLastMonth: number
+  }
+  recentlyWorn: Array<{ outfitId: string; outfitName: string; day: string }>
+  mostWornOutfits: Array<{ outfitId: string; name: string; count: number; lastWorn: string }>
+  mostWornItems: Array<{ itemId: string; name: string; imageUrl: string; count: number; lastWorn: string }>
+  notWornLately: {
+    /** How many active items qualify, of which `items` is the oldest few. */
+    total: number
+    items: Array<{ itemId: string; name: string; imageUrl: string; lastWorn: string | null }>
+  }
+}
