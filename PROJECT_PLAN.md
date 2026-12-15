@@ -993,9 +993,11 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
   - [x] Looks — PR #62
   - [x] Dashboard and colour combos (sampling a colour from a photo) — PR #63
   - [x] Collage arranging (drag, pinch, twist, layers) — PR #64
-  - [ ] Still to do: Google sign-in (stalls in Expo Go; retry in an EAS build), an
-        installable EAS build, iOS testing, and the Google Photos handoff (waits on the
-        Picker scope passing Google's verification, as on the website).
+  - [x] Installable Android app from EAS Build (preview APK and a production AAB
+        profile), with the app's own icon; Google sign-in works there — PR #65
+  - [ ] Still to do: iOS testing, a production Clerk instance and Play Store listing
+        before release, and the Google Photos handoff (waits on the Picker scope passing
+        Google's verification, as on the website).
 - [x] Phase 4 — Outfits — **reworked 2026-07-31**: outfit item photos moved to Drive.
       Outfit and wear-log rows stayed in Postgres.
 - [x] Phase 5 — Looks (photo of yourself; optional outfit link) — GitHub issue #14.
