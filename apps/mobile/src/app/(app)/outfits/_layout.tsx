@@ -24,6 +24,8 @@ export default function OutfitsLayout() {
       <Stack.Screen name="[id]/index" options={{ title: '' }} />
       <Stack.Screen name="[id]/edit" options={{ title: 'Edit outfit' }} />
       <Stack.Screen name="[id]/new-look" options={{ title: 'Add a look' }} />
+      {/* No swipe-back here: a drag from the left edge would leave instead of moving an item. */}
+      <Stack.Screen name="[id]/collage" options={{ title: 'Arrange collage', gestureEnabled: false }} />
       <Stack.Screen name="combos/index" options={{ title: 'Colour combos' }} />
       <Stack.Screen name="combos/new" options={{ title: 'New combo' }} />
       <Stack.Screen name="combos/[id]" options={{ title: '' }} />

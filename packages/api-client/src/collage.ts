@@ -6,6 +6,9 @@ import type { OutfitItemWithClothingItem } from './types'
  */
 export const STAGE_ASPECT = '3 / 4'
 
+/** STAGE_ASPECT as a number, width / height, for layout maths. */
+export const STAGE_ASPECT_RATIO = 3 / 4
+
 /**
  * How much of the stage width an item covers at scale 1. Scale is stored
  * relative to this rather than in pixels, which is what keeps a saved layout
@@ -186,4 +189,32 @@ export function reorderLayer(
   swapped[target] = { ...ordered[index], zIndex: target }
 
   return swapped
+}
+
+/**
+ * The item under a point on the stage, topmost first, or null. For touch
+ * editing, where a finger lands on the stage rather than on an item's own
+ * element.
+ *
+ * `x` and `y` are 0–1 fractions of the stage's width and height. Each item is
+ * its square at its scale, turned by its rotation; the transparent corners of
+ * a cut-out still count, as they do for a pointer on the website.
+ */
+export function itemAt(placements: CollagePlacement[], x: number, y: number): string | null {
+  // In units of the stage's width, so a square item stays square.
+  const pointY = y / STAGE_ASPECT_RATIO
+  const topmostFirst = [...placements].sort((a, b) => b.zIndex - a.zIndex)
+
+  for (const placement of topmostFirst) {
+    const half = (BASE_ITEM_FRACTION * placement.scale) / 2
+    const dx = x - placement.positionX
+    const dy = pointY - placement.positionY / STAGE_ASPECT_RATIO
+    // Turned back by the item's rotation, so the test is against an upright square.
+    const radians = (-placement.rotation * Math.PI) / 180
+    const localX = dx * Math.cos(radians) - dy * Math.sin(radians)
+    const localY = dx * Math.sin(radians) + dy * Math.cos(radians)
+    if (Math.abs(localX) <= half && Math.abs(localY) <= half) return placement.clothingItemId
+  }
+
+  return null
 }

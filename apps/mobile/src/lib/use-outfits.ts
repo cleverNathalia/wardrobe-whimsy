@@ -1,5 +1,12 @@
 import { useCallback } from 'react'
-import type { DefaultWardrobe, OutfitCreate, OutfitUpdate, OutfitWithItems } from '@wardrobe-whimsy/api-client'
+import {
+  compactLayers,
+  type CollagePlacement,
+  type DefaultWardrobe,
+  type OutfitCreate,
+  type OutfitUpdate,
+  type OutfitWithItems,
+} from '@wardrobe-whimsy/api-client'
 import { useApi } from './api'
 import { useRemote } from './use-remote'
 
@@ -73,6 +80,25 @@ export function useDeleteOutfit() {
 
   return useCallback(
     (wardrobeId: string, outfitId: string) => api<void>(outfitPath(outfitId, wardrobeId), { method: 'DELETE' }),
+    [api]
+  )
+}
+
+/**
+ * Saves a collage arrangement, through the same endpoint as the website's
+ * editor. Layers are renumbered 0…n−1 first, so what's stored matches what's
+ * drawn however much the stack was shuffled.
+ */
+export function useSaveCollage() {
+  const api = useApi()
+
+  return useCallback(
+    (wardrobeId: string, outfitId: string, placements: CollagePlacement[]) =>
+      api<OutfitWithItems>(`/api/outfits/${outfitId}/layout?wardrobeId=${wardrobeId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: compactLayers(placements) }),
+      }),
     [api]
   )
 }

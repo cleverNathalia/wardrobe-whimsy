@@ -3,6 +3,7 @@ import '../../global.css'
 import { ClerkProvider, useAuth } from '@clerk/expo'
 import { tokenCache } from '@clerk/expo/token-cache'
 import { Stack } from 'expo-router'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { StatusBar } from 'expo-status-bar'
 import { useFonts, Newsreader_500Medium } from '@expo-google-fonts/newsreader'
 import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold } from '@expo-google-fonts/figtree'
@@ -21,8 +22,11 @@ export default function RootLayout() {
     // tokenCache keeps the session in the device's secure storage, so the
     // user stays signed in between launches.
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-      <StatusBar style="dark" />
-      <RootStack />
+      {/* Touch gestures (the collage editor's pinch and twist) only work inside this. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
+        <StatusBar style="dark" />
+        <RootStack />
+      </GestureHandlerRootView>
     </ClerkProvider>
   )
 }

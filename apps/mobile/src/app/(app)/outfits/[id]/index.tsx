@@ -1,14 +1,12 @@
 import { useMemo, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
-import * as WebBrowser from 'expo-web-browser'
 import { AuthedImage } from '@/components/authed-image'
 import { Collage } from '@/components/collage'
 import { Message } from '@/components/message'
 import { OutfitCombosSection } from '@/components/outfit-combos-section'
 import { OutfitTripsSection } from '@/components/outfit-trips-section'
 import { WearLogSection } from '@/components/wear-log-section'
-import { apiUrl } from '@/lib/api'
 import { colours } from '@/lib/theme'
 import { useDeleteOutfit, useOutfit } from '@/lib/use-outfits'
 import { useRefreshOnReturn } from '@/lib/use-refresh-on-return'
@@ -84,17 +82,15 @@ export default function OutfitScreen() {
       <View className="overflow-hidden bg-muted">
         <Collage items={outfit.items} />
       </View>
-      <Pressable
-        // Arranging needs drag, pinch and rotate on a big canvas; for now
-        // that stays on the website.
-        onPress={() => void WebBrowser.openBrowserAsync(apiUrl(`/outfits/${outfit.id}/collage`))}
-        accessibilityRole="link"
-        className="px-4 pt-2"
-      >
-        <Text className="font-sans text-xs text-muted-foreground">
-          Arrange the collage on the website <Text className="text-primary">→</Text>
-        </Text>
-      </Pressable>
+      {outfit.items.length > 0 && (
+        <Pressable
+          onPress={() => router.push({ pathname: '/outfits/[id]/collage', params: { id: outfit.id } })}
+          accessibilityRole="button"
+          className="mx-4 mt-3 min-h-11 items-center justify-center rounded-lg border border-border bg-card px-4 active:opacity-80"
+        >
+          <Text className="font-sans-medium text-sm text-foreground">Arrange the collage</Text>
+        </Pressable>
+      )}
 
       <View className="gap-1 px-4 pt-5">
         <Text className="font-serif text-3xl text-foreground">{outfit.name}</Text>
