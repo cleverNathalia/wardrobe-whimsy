@@ -40,6 +40,12 @@
     "scheme": "wardrobewhimsy",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "65fc07f3-007e-4c0d-b8dd-ee9006fedbdf"
+      }
+    },
+    "owner": "menathalia"
   }
 }
