@@ -1,4 +1,4 @@
-import type { Look, OutfitWithItems, Timestamp } from '@wardrobe-whimsy/api-client'
+import type { OutfitWithItems, Timestamp } from '@wardrobe-whimsy/api-client'
 
 // Shared with the mobile app, so they live in packages/api-client.
 export type {
@@ -15,12 +15,8 @@ export type {
   TripDetail,
   WearLog,
   Look,
+  LookWithOutfit,
 } from '@wardrobe-whimsy/api-client'
-
-/** A look plus the outfit it was linked to, if any. */
-export interface LookWithOutfit extends Look {
-  outfit: OutfitWithItems | null
-}
 
 export type SwatchSource = 'picker' | 'image'
 

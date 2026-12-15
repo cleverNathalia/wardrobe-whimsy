@@ -12,7 +12,6 @@ import {
   View,
 } from 'react-native'
 import { Image } from 'expo-image'
-import * as WebBrowser from 'expo-web-browser'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   CATEGORIES,
@@ -25,14 +24,8 @@ import {
 import { AuthedImage } from '@/components/authed-image'
 import { useBackgroundRemover, type RemovalStage } from '@/components/background-remover'
 import { Chip, Field, Input } from '@/components/form'
-import { ApiError, apiUrl } from '@/lib/api'
-import {
-  PhotoPermissionError,
-  PhotoToolsMissingError,
-  pickPhoto,
-  type LocalPhoto,
-  type PhotoSource,
-} from '@/lib/photo'
+import { alertSaveError, choosePhoto, PhotoButtons } from '@/components/photo-buttons'
+import type { LocalPhoto, PhotoSource } from '@/lib/photo'
 import { colours } from '@/lib/theme'
 import type { NewItemDetails } from '@/lib/use-item-changes'
 
@@ -135,18 +128,12 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
     setOriginalPhoto(null)
   }
 
-  const choosePhoto = async (source: PhotoSource) => {
-    try {
-      const picked = await pickPhoto(source)
-      if (picked) {
-        setPhoto(picked)
-        setOriginalPhoto(null)
-        setErrors(({ photo: _, ...rest }) => rest)
-      }
-    } catch (err) {
-      if (err instanceof PhotoPermissionError) Alert.alert('No access to photos', err.message)
-      else if (err instanceof PhotoToolsMissingError) Alert.alert("Can't open photos", err.message)
-      else Alert.alert("Couldn't get a photo", err instanceof Error ? err.message : 'Something went wrong.')
+  const takePhoto = async (source: PhotoSource) => {
+    const picked = await choosePhoto(source)
+    if (picked) {
+      setPhoto(picked)
+      setOriginalPhoto(null)
+      setErrors(({ photo: _, ...rest }) => rest)
     }
   }
 
@@ -183,18 +170,7 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
       await onSubmit(photo, values)
     } catch (err) {
       setSaving(false)
-      if (err instanceof ApiError && err.code === 'GOOGLE_NOT_CONNECTED') {
-        Alert.alert(
-          'Reconnect Google Drive',
-          'Your photos are saved to your Google Drive, and its connection has expired. Reconnect it on the website, then try again.',
-          [
-            { text: 'Not now', style: 'cancel' },
-            { text: 'Open the website', onPress: () => void WebBrowser.openBrowserAsync(apiUrl('/settings')) },
-          ]
-        )
-        return
-      }
-      Alert.alert("Couldn't save this item", err instanceof Error ? err.message : 'Something went wrong. Please try again.')
+      alertSaveError("Couldn't save this item", err)
     }
   }
 
@@ -251,10 +227,10 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
                   </Text>
                 </Pressable>
               )}
-              <PhotoButtons onChoose={choosePhoto} replacing disabled={removal !== null} />
+              <PhotoButtons onChoose={takePhoto} replacing disabled={removal !== null} />
             </View>
           ) : (
-            <PhotoButtons onChoose={choosePhoto} />
+            <PhotoButtons onChoose={takePhoto} />
           )}
         </Field>
 
@@ -373,28 +349,6 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
       />
       {removerHost}
     </KeyboardAvoidingView>
-  )
-}
-
-interface PhotoButtonsProps {
-  onChoose: (source: PhotoSource) => void
-  replacing?: boolean
-  disabled?: boolean
-}
-
-function PhotoButtons({ onChoose, replacing, disabled }: PhotoButtonsProps) {
-  const button = 'min-h-12 flex-1 items-center justify-center rounded-lg border border-border bg-card px-3 active:opacity-80'
-  return (
-    <View className={`flex-row gap-3 ${disabled ? 'opacity-50' : ''}`}>
-      <Pressable onPress={() => onChoose('camera')} disabled={disabled} accessibilityRole="button" className={button}>
-        <Text className="font-sans-medium text-sm text-foreground">{replacing ? 'Retake' : 'Take a photo'}</Text>
-      </Pressable>
-      <Pressable onPress={() => onChoose('library')} disabled={disabled} accessibilityRole="button" className={button}>
-        <Text className="font-sans-medium text-sm text-foreground">
-          {replacing ? 'Choose another' : 'Choose from photos'}
-        </Text>
-      </Pressable>
-    </View>
   )
 }
 
