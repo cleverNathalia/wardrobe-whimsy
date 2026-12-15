@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
+import { router } from 'expo-router'
 import { formatWearDay, localDay } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
 import { DateField } from '@/components/date-field'
@@ -17,6 +18,7 @@ const yesterday = () => {
 /**
  * "Wore it" plus the outfit's wear history, as on the website's outfit page.
  * Looks linked to the outfit show here too: a look is a wear with a photo.
+ * Tapping one opens it in the Looks tab.
  */
 export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; outfitId: string }) {
   const { data, error, loading, refresh } = useOutfitWears(wardrobeId, outfitId)
@@ -99,13 +101,30 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
           {saving ? 'Saving…' : day === today ? 'Wore it today' : `Wore it on ${formatWearDay(day)}`}
         </Text>
       </Pressable>
+      <Pressable
+        onPress={() => router.push({ pathname: '/outfits/[id]/new-look', params: { id: outfitId } })}
+        accessibilityRole="button"
+        className="min-h-12 items-center justify-center rounded-lg border border-border bg-card px-4 active:opacity-80"
+      >
+        <Text className="font-sans-medium text-sm text-foreground">Add a look (a photo of you in it)</Text>
+      </Pressable>
 
       {error && <Text className="font-sans text-sm text-destructive">Couldn&apos;t load the history: {error.message}</Text>}
 
       {data && data.entries.length > 0 && (
         <View className="mt-1 border-t border-border">
           {data.entries.map((entry) => (
-            <View key={`${entry.kind}-${entry.id}`} className="flex-row items-center gap-3 border-b border-border py-2.5">
+            <Pressable
+              key={`${entry.kind}-${entry.id}`}
+              onPress={
+                entry.kind === 'look'
+                  ? () => router.push({ pathname: '/looks/[id]', params: { id: entry.id } })
+                  : undefined
+              }
+              disabled={entry.kind !== 'look'}
+              accessibilityRole={entry.kind === 'look' ? 'button' : undefined}
+              className="flex-row items-center gap-3 border-b border-border py-2.5 active:opacity-80"
+            >
               {entry.kind === 'look' ? (
                 <View className="h-10 w-10 overflow-hidden rounded-md bg-muted">
                   <AuthedImage
@@ -127,8 +146,8 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
                   {entry.notes ? ` · ${entry.notes}` : ''}
                 </Text>
               </View>
-              {/* Looks are managed on the website for now. */}
-              {entry.kind === 'log' && (
+              {/* A look is edited or deleted from its own page. */}
+              {entry.kind === 'log' ? (
                 <Pressable
                   onPress={() => confirmDelete(entry.id, entry.day)}
                   accessibilityRole="button"
@@ -138,8 +157,10 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
                 >
                   <Text className="font-sans-medium text-lg text-muted-foreground">×</Text>
                 </Pressable>
+              ) : (
+                <Text className="px-2 font-sans-medium text-sm text-primary">→</Text>
               )}
-            </View>
+            </Pressable>
           ))}
         </View>
       )}

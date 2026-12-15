@@ -11,6 +11,7 @@ export default function OutfitsLayout() {
       <Stack.Screen name="new" options={{ title: 'New outfit' }} />
       <Stack.Screen name="[id]/index" options={{ title: '' }} />
       <Stack.Screen name="[id]/edit" options={{ title: 'Edit outfit' }} />
+      <Stack.Screen name="[id]/new-look" options={{ title: 'Add a look' }} />
     </Stack>
   )
 }
