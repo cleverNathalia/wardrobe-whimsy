@@ -992,7 +992,7 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
   - [x] Wear logging and trips, including the packing checklist — PR #61
   - [x] Looks — PR #62
   - [x] Dashboard and colour combos (sampling a colour from a photo) — PR #63
-  - [x] Collage arranging (drag, pinch, twist, layers) — this PR
+  - [x] Collage arranging (drag, pinch, twist, layers) — PR #64
   - [ ] Still to do: Google sign-in (stalls in Expo Go; retry in an EAS build), an
         installable EAS build, iOS testing, and the Google Photos handoff (waits on the
         Picker scope passing Google's verification, as on the website).
@@ -1003,8 +1003,8 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
 - [x] Phase 5 — Collage builder (web-first; mobile read-only) — GitHub issue #6.
       Merged 2026-09-21 via PR #28: DOM + pointer events, normalised coordinates,
       live-rendered covers, PNG export. Outfit pictures in Drive added via PR #31.
-      On the phone: read-only collages since PR #60, and a touch editor in the
-      collage PR (see Phase 3b). Saving there doesn't refresh the outfit's picture in
+      On the phone: read-only collages since PR #60, and a touch
+      collage editor since PR #64. Saving there doesn't refresh the outfit's picture in
       Drive, which is drawn by the browser; the next save on the website does.
 - [x] Phase 6 — Dashboard / wear logs / stats — GitHub issue #7. On the phone since
       PRs #61 (wear logs) and #63 (dashboard, through `GET /api/dashboard`). A Look linked to an outfit
