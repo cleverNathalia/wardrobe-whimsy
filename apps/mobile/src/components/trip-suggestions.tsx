@@ -82,7 +82,7 @@ export function TripSuggestions({ possibleCount, plannedCount, onSuggest, onAdd 
               {suggestion.items.map((item) => (
                 <View key={item.id} className="flex-1 gap-1">
                   <View className="aspect-square overflow-hidden rounded-md bg-muted">
-                    <AuthedImage
+                    <AuthedImage size="small"
                       path={item.imageUrl}
                       contentFit="contain"
                       style={{ flex: 1 }}

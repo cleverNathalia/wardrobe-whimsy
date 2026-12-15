@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Plus, Sparkles } from 'lucide-react'
 import { AppImage as Image } from '@/components/ui/app-image'
+import { smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import { Button } from '@/components/ui/button'
 import { saveOutfitPictureQuietly } from '@/lib/outfit-picture'
 import type { SuggestionResult } from '@wardrobe-whimsy/api-client'
@@ -104,7 +105,7 @@ export function TripSuggestions({ wardrobeId, tripId, defaultName, possibleCount
                   {suggestion.items.map((item) => (
                     <li key={item.id} className="min-w-0">
                       <div className="relative aspect-square overflow-hidden rounded-md bg-muted">
-                        <Image src={item.imageUrl} alt="" fill className="object-contain" sizes="100px" />
+                        <Image src={smallPhotoUrl(item.imageUrl)} alt="" fill className="object-contain" sizes="100px" />
                       </div>
                       <p className="mt-1 truncate text-xs text-foreground">{item.name}</p>
                     </li>

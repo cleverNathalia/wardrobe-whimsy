@@ -1,4 +1,5 @@
 import { AppImage as Image } from '@/components/ui/app-image'
+import { smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import Link from 'next/link'
 import { Layers } from 'lucide-react'
 import type { LookWithOutfit } from '@/lib/wardrobe-types'
@@ -17,7 +18,7 @@ export function LookCard({ look }: LookCardProps) {
       {/* Photos of a person are taller than they are wide, unlike item shots. */}
       <div className="aspect-[3/4] relative bg-muted overflow-hidden">
         <Image
-          src={look.imageUrl}
+          src={smallPhotoUrl(look.imageUrl)}
           alt={look.outfit ? `Wearing ${look.outfit.name}` : 'A look'}
           fill
           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"

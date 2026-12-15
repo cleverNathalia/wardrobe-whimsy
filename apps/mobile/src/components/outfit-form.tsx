@@ -182,7 +182,7 @@ function PickerTile({ item, selected, onPress }: { item: ClothingItem; selected:
       }`}
     >
       <View className="aspect-square bg-muted">
-        <AuthedImage path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+        <AuthedImage size="small" path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
       </View>
       {selected && (
         <View className="absolute right-1 top-1 h-6 w-6 items-center justify-center rounded-full bg-primary">

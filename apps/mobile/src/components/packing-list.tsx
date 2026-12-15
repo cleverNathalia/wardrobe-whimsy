@@ -146,7 +146,7 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
                 </View>
               </Pressable>
               <View className="h-12 w-12 overflow-hidden rounded-md bg-muted">
-                <AuthedImage path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+                <AuthedImage size="small" path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
               </View>
               <View className="flex-1">
                 <Text

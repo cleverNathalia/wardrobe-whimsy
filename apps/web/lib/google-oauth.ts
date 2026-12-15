@@ -168,7 +168,21 @@ export async function isGoogleLoginWorking(userId: string): Promise<boolean> {
  * and counts against their 15GB — which is the whole reason we are not using a
  * service account, since those have zero quota and cannot create files at all.
  */
-export async function getAuthedClientForUser(userId: string): Promise<OAuth2Client> {
+export async function getAuthedClientForUser(
+  userId: string,
+  options: {
+    /**
+     * Reuse a client this server already made for the same login, so its
+     * access token is reused too, instead of asking Google for a new one.
+     * That round trip happened for every photo on a page.
+     *
+     * Only for reading photos. A reused client won't notice a revoked login
+     * until its access token runs out (up to an hour), so the dead-login
+     * handling below wouldn't run. Uploads and the Settings check need it.
+     */
+    reuse?: boolean
+  } = {},
+): Promise<OAuth2Client> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: { googleRefreshToken: true },
@@ -178,8 +192,69 @@ export async function getAuthedClientForUser(userId: string): Promise<OAuth2Clie
     throw new GoogleNotConnectedError()
   }
 
-  const client = createOAuthClient()
-  client.setCredentials({ refresh_token: user.googleRefreshToken })
+  // Keyed by the refresh token as well, so a disconnect or reconnect is
+  // never served by a client made for the previous login.
+  const cacheKey = `${userId}:${user.googleRefreshToken}`
+  const cached = options.reuse ? reusableClients.get(cacheKey) : undefined
+  const client = cached ?? createOAuthClient()
+
+  if (cached) {
+    // Moved to the back, so the least recently used client is evicted first.
+    reusableClients.delete(cacheKey)
+    reusableClients.set(cacheKey, cached)
+  } else {
+    setUpClient(client, userId, user.googleRefreshToken)
+  }
+
+  // Fetching the access token here, not lazily on the first Drive call, is
+  // what lets a dead login be caught in the one place every caller passes
+  // through. A reused client keeps its token until it expires, so this costs
+  // no round trip until then.
+  try {
+    await client.getAccessToken()
+  } catch (err) {
+    reusableClients.delete(cacheKey)
+    if (!isInvalidGrantError(err)) throw err
+
+    // Cleared only if it is still the token that failed. A reconnect that
+    // landed while this request was in flight must not be wiped out.
+    await prisma.user.updateMany({
+      where: { id: userId, googleRefreshToken: user.googleRefreshToken },
+      data: { googleRefreshToken: null, googleScopes: null, googleConnectedAt: null },
+    })
+    throw new GoogleNotConnectedError()
+  }
+
+  if (options.reuse && !cached) {
+    reusableClients.set(cacheKey, client)
+    if (reusableClients.size > MAX_REUSABLE_CLIENTS) {
+      const oldest = reusableClients.keys().next().value
+      if (oldest !== undefined) reusableClients.delete(oldest)
+    }
+  }
+
+  return client
+}
+
+/**
+ * Clients kept by getAuthedClientForUser's `reuse` option, oldest first. Lives
+ * as long as the server instance does, which on Vercel is minutes to hours.
+ */
+const reusableClients = new Map<string, OAuth2Client>()
+const MAX_REUSABLE_CLIENTS = 200
+
+/**
+ * Drops any reused client for this user. Call it when Google rejects a reused
+ * client's access token, so the next request signs in afresh.
+ */
+export function forgetReusedClient(userId: string): void {
+  for (const key of reusableClients.keys()) {
+    if (key.startsWith(`${userId}:`)) reusableClients.delete(key)
+  }
+}
+
+function setUpClient(client: OAuth2Client, userId: string, refreshToken: string): void {
+  client.setCredentials({ refresh_token: refreshToken })
 
   // Google occasionally rotates refresh tokens; persist the new one or the
   // connection dies the next time the old one is used.
@@ -194,23 +269,4 @@ export async function getAuthedClientForUser(userId: string): Promise<OAuth2Clie
         console.error('Failed to persist rotated Google refresh token', err)
       })
   })
-
-  // Fetching the access token here, not lazily on the first Drive call, is
-  // what lets a dead login be caught in the one place every caller passes
-  // through. It costs nothing extra: the client keeps the token and reuses it.
-  try {
-    await client.getAccessToken()
-  } catch (err) {
-    if (!isInvalidGrantError(err)) throw err
-
-    // Cleared only if it is still the token that failed. A reconnect that
-    // landed while this request was in flight must not be wiped out.
-    await prisma.user.updateMany({
-      where: { id: userId, googleRefreshToken: user.googleRefreshToken },
-      data: { googleRefreshToken: null, googleScopes: null, googleConnectedAt: null },
-    })
-    throw new GoogleNotConnectedError()
-  }
-
-  return client
 }

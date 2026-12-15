@@ -76,7 +76,7 @@ export default function LookScreen() {
     <ScrollView contentContainerClassName="pb-10">
       <Stack.Screen options={headerOptions} />
       <View className="aspect-[3/4] bg-muted">
-        <AuthedImage
+        <AuthedImage size="full"
           path={look.imageUrl}
           contentFit="contain"
           style={{ flex: 1 }}

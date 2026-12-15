@@ -9,7 +9,7 @@ export function LookCard({ look }: { look: LookWithOutfit }) {
       <Pressable className="flex-1 overflow-hidden rounded-xl border border-border bg-card active:opacity-80">
         {/* Photos of a person are taller than they are wide, unlike item shots. */}
         <View className="aspect-[3/4] bg-muted">
-          <AuthedImage path={look.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+          <AuthedImage size="small" path={look.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
         </View>
         <View className="p-3">
           <Text numberOfLines={1} className="font-sans-medium text-sm text-foreground">

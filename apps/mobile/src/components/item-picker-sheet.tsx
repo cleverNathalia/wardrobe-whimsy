@@ -39,7 +39,7 @@ export function ItemPickerSheet({ visible, title, items, emptyText, onClose, onP
               className="overflow-hidden rounded-lg border border-border bg-card active:opacity-80"
             >
               <View className="aspect-square bg-muted">
-                <AuthedImage path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+                <AuthedImage size="small" path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
               </View>
               <Text numberOfLines={1} className="px-1.5 py-1 font-sans text-xs text-foreground">
                 {item.name}

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Save, Sparkles } from 'lucide-react'
-import { OCCASIONS, SEASONS } from '@wardrobe-whimsy/api-client'
+import { OCCASIONS, SEASONS, smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import { AppImage as Image } from '@/components/ui/app-image'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -136,7 +136,7 @@ export function OutfitSuggestions({ wardrobeId, defaultName }: OutfitSuggestions
                 {suggestion.items.map((item) => (
                   <li key={item.id} className="min-w-0">
                     <div className="relative aspect-square overflow-hidden rounded-md bg-muted">
-                      <Image src={item.imageUrl} alt="" fill className="object-contain" sizes="120px" />
+                      <Image src={smallPhotoUrl(item.imageUrl)} alt="" fill className="object-contain" sizes="120px" />
                     </div>
                     <p className="mt-1 truncate text-xs text-foreground">{item.name}</p>
                     <p className="truncate text-xs text-muted-foreground">{item.category}</p>

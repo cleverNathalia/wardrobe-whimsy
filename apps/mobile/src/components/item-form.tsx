@@ -191,7 +191,7 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
                     accessibilityLabel="The chosen photo"
                   />
                 ) : existingImagePath ? (
-                  <AuthedImage
+                  <AuthedImage size="full"
                     path={existingImagePath}
                     contentFit="contain"
                     style={{ flex: 1 }}

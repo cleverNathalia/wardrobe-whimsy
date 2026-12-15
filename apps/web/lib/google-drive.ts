@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import { google, type drive_v3 } from 'googleapis'
-import { getAuthedClientForUser, GoogleNotConnectedError } from './google-oauth'
+import { forgetReusedClient, getAuthedClientForUser, GoogleNotConnectedError } from './google-oauth'
 import { prisma } from './prisma'
 import { WardrobeNotFoundError } from './wardrobe-db'
 
@@ -178,19 +178,45 @@ export async function trashFile(wardrobeId: string, fileId: string): Promise<voi
   await drive.files.update({ fileId, requestBody: { trashed: true } }).catch(() => {})
 }
 
-export async function getImageBuffer(
-  wardrobeId: string,
+/**
+ * Downloads a photo from the user's own Drive. The caller must already have
+ * checked that this user owns the file.
+ *
+ * Built for speed, because every photo on a page comes through here:
+ * - one Drive request, with the type read from the file's own bytes
+ * - a reused Google sign-in, instead of a fresh one per photo
+ * - no folder check, which only matters when saving a photo
+ */
+export async function downloadImage(
+  userId: string,
   fileId: string,
 ): Promise<{ buffer: Buffer; mimeType: string }> {
-  const { drive } = await getDriveForOwner(wardrobeId)
+  const auth = await getAuthedClientForUser(userId, { reuse: true })
+  const drive = google.drive({ version: 'v3', auth })
 
-  const [meta, res] = await Promise.all([
-    drive.files.get({ fileId, fields: 'mimeType' }),
-    drive.files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' }),
-  ])
-
-  return {
-    buffer: Buffer.from(res.data as ArrayBuffer),
-    mimeType: meta.data.mimeType ?? 'image/jpeg',
+  try {
+    const res = await drive.files.get({ fileId, alt: 'media' }, { responseType: 'arraybuffer' })
+    const buffer = Buffer.from(res.data as ArrayBuffer)
+    return { buffer, mimeType: imageMimeType(buffer) }
+  } catch (err) {
+    // A reused sign-in Google has stopped accepting, for example because the
+    // user removed the app's access. Start afresh next time, which also lets
+    // the normal dead-login handling run.
+    const { status, response } = err as { status?: number; response?: { status?: number } }
+    if ((status ?? response?.status) === 401) forgetReusedClient(userId)
+    throw err
   }
+}
+
+/**
+ * The type of an image, from its first bytes. Uploads are always saved as
+ * JPEG or WebP (see resizeAndUploadImage), but PNG and GIF are recognised too.
+ */
+export function imageMimeType(buffer: Buffer): string {
+  if (buffer.subarray(0, 4).toString('latin1') === 'RIFF' && buffer.subarray(8, 12).toString('latin1') === 'WEBP') {
+    return 'image/webp'
+  }
+  if (buffer[0] === 0x89 && buffer.subarray(1, 4).toString('latin1') === 'PNG') return 'image/png'
+  if (buffer.subarray(0, 4).toString('latin1') === 'GIF8') return 'image/gif'
+  return 'image/jpeg'
 }

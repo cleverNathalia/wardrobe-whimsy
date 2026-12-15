@@ -44,6 +44,14 @@ export class EmailAlreadyClaimedError extends Error {
 export async function ensureDbUser(): Promise<string> {
   const user = await requireUser()
 
+  // The usual case: the row already exists, so there is nothing to do. This
+  // runs on nearly every request, so it must not ask Clerk for the user's
+  // details, which is a round trip to Clerk's servers and counts against
+  // Clerk's rate limit. The trade-off is that a changed email address isn't
+  // copied here; the stored one is only used to re-link a recreated account.
+  const byId = await prisma.user.findUnique({ where: { id: user.id }, select: { id: true } })
+  if (byId) return user.id
+
   const clerkUser = await currentUser()
   const primaryEmail = clerkUser?.primaryEmailAddress
   const email =
@@ -52,20 +60,15 @@ export async function ensureDbUser(): Promise<string> {
     // Unique per id, so a user with no email can never collide with anyone.
     `${user.id}@no-email.local`
 
-  const byId = await prisma.user.findUnique({ where: { id: user.id } })
-
   // Deleting a Clerk account and signing up again gives the same person a new
   // id, while their wardrobe stays attached to the old one. Because `email` is
   // unique, the insert below would then fail on every single request and lock
   // them out of their own data, so move the existing row onto the new id
   // instead. `wardrobes_userId_fkey` is ON UPDATE CASCADE, so everything they
   // own follows the id across.
-  //
-  // Only reached when there is no row for this id, which is rare — the usual
-  // path costs one query, not two.
-  const byEmail = byId ? null : await prisma.user.findUnique({ where: { email } })
+  const byEmail = await prisma.user.findUnique({ where: { email } })
 
-  if (!byId && byEmail && byEmail.id !== user.id) {
+  if (byEmail && byEmail.id !== user.id) {
     // Only on a verified address. Without this, signing up with someone else's
     // email would hand over their wardrobe.
     if (primaryEmail?.verification?.status !== 'verified') {
@@ -79,6 +82,7 @@ export async function ensureDbUser(): Promise<string> {
     return user.id
   }
 
+  // An upsert, not a create: two first requests can arrive at once.
   await prisma.user.upsert({
     where: { id: user.id },
     update: { email },

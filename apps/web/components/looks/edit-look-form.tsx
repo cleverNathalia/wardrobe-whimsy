@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { AppImage as Image } from '@/components/ui/app-image'
+import { smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import type { LookWithOutfit, Outfit } from '@/lib/wardrobe-types'
 import { PhotoSourceSelector } from '@/components/wardrobe/photo-source-selector'
 import { resolvePendingPhoto, toastUploadError, type PendingPhoto } from '@/lib/pending-photo'
@@ -140,7 +141,7 @@ export function EditLookForm({ wardrobeId, look, outfits, googlePhotosEnabled = 
                     className="relative w-14 h-14 rounded-md overflow-hidden border border-border bg-muted"
                   >
                     <Image
-                      src={outfitItem.clothingItem.imageUrl}
+                      src={smallPhotoUrl(outfitItem.clothingItem.imageUrl)}
                       alt={outfitItem.clothingItem.name}
                       fill
                       className="object-cover"

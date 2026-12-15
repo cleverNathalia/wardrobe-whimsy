@@ -7,10 +7,15 @@ vi.mock('./prisma', () => ({ prisma: db }))
 
 /** Stands in for Google's token endpoint: the only network call under test. */
 const getAccessToken = vi.hoisted(() => vi.fn())
+/** Counts sign-in clients made, to tell a reused one from a new one. */
+const clientCreated = vi.hoisted(() => vi.fn())
 vi.mock('googleapis', () => ({
   google: {
     auth: {
       OAuth2: class {
+        constructor() {
+          clientCreated()
+        }
         setCredentials() {}
         on() {}
         getAccessToken = getAccessToken
@@ -21,6 +26,7 @@ vi.mock('googleapis', () => ({
 
 import {
   GoogleNotConnectedError,
+  forgetReusedClient,
   getAuthedClientForUser,
   isGoogleLoginWorking,
   isInvalidGrantError,
@@ -107,6 +113,58 @@ describe('getAuthedClientForUser', () => {
 
     await expect(getAuthedClientForUser('user-1')).rejects.toBe(outage)
     expect(db.user.updateMany).not.toHaveBeenCalled()
+  })
+})
+
+describe('getAuthedClientForUser with reuse', () => {
+  // Reused clients outlive a test, so each test uses its own user id.
+
+  it('reuses the client for the same login', async () => {
+    const first = await getAuthedClientForUser('reuse-1', { reuse: true })
+    const second = await getAuthedClientForUser('reuse-1', { reuse: true })
+
+    expect(second).toBe(first)
+    expect(clientCreated).toHaveBeenCalledTimes(1)
+  })
+
+  it('makes a new client every time without reuse', async () => {
+    await getAuthedClientForUser('reuse-2')
+    await getAuthedClientForUser('reuse-2')
+
+    expect(clientCreated).toHaveBeenCalledTimes(2)
+  })
+
+  it('makes a new client once the saved login changes', async () => {
+    const first = await getAuthedClientForUser('reuse-3', { reuse: true })
+    db.user.findUnique.mockResolvedValue({ googleRefreshToken: 'reconnected-token' })
+
+    expect(await getAuthedClientForUser('reuse-3', { reuse: true })).not.toBe(first)
+  })
+
+  it('still reports a disconnected login, even with a client kept', async () => {
+    await getAuthedClientForUser('reuse-4', { reuse: true })
+    db.user.findUnique.mockResolvedValue({ googleRefreshToken: null })
+
+    await expect(getAuthedClientForUser('reuse-4', { reuse: true })).rejects.toBeInstanceOf(GoogleNotConnectedError)
+  })
+
+  it('drops a kept client Google rejects, and forgets the login', async () => {
+    await getAuthedClientForUser('reuse-5', { reuse: true })
+    getAccessToken.mockRejectedValueOnce(invalidGrant)
+
+    await expect(getAuthedClientForUser('reuse-5', { reuse: true })).rejects.toBeInstanceOf(GoogleNotConnectedError)
+    expect(db.user.updateMany).toHaveBeenCalled()
+
+    await getAuthedClientForUser('reuse-5', { reuse: true })
+    expect(clientCreated).toHaveBeenCalledTimes(2)
+  })
+
+  it('makes a new client after forgetReusedClient', async () => {
+    await getAuthedClientForUser('reuse-6', { reuse: true })
+    forgetReusedClient('reuse-6')
+    await getAuthedClientForUser('reuse-6', { reuse: true })
+
+    expect(clientCreated).toHaveBeenCalledTimes(2)
   })
 })
 

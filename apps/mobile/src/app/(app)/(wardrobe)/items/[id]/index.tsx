@@ -82,7 +82,7 @@ export default function ItemScreen() {
     <ScrollView contentContainerClassName="pb-10">
       <Stack.Screen options={headerOptions} />
       <View className="aspect-square bg-muted">
-        <AuthedImage path={item.imageUrl} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+        <AuthedImage size="full" path={item.imageUrl} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
       </View>
       <View className="gap-1 px-4 pt-5">
         <Text className="font-serif text-3xl text-foreground">{item.name}</Text>

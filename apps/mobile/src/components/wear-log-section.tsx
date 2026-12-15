@@ -127,7 +127,7 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
             >
               {entry.kind === 'look' ? (
                 <View className="h-10 w-10 overflow-hidden rounded-md bg-muted">
-                  <AuthedImage
+                  <AuthedImage size="small"
                     path={entry.imageUrl}
                     contentFit="cover"
                     style={{ flex: 1 }}

@@ -8,7 +8,7 @@ export function ItemCard({ item }: { item: ClothingItem }) {
     <Link href={{ pathname: '/items/[id]', params: { id: item.id } }} asChild>
       <Pressable className="flex-1 overflow-hidden rounded-xl border border-border bg-card active:opacity-80">
         <View className="aspect-square bg-muted">
-          <AuthedImage path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
+          <AuthedImage size="small" path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
         </View>
         <View className="p-3">
           <Text numberOfLines={1} className="font-sans-medium text-sm text-foreground">

@@ -4,7 +4,7 @@ import { CalendarCheck, Shirt } from 'lucide-react'
 import { getCurrentUser } from '@/lib/auth'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { getDashboardStats } from '@/lib/wears'
-import { formatWearDay } from '@wardrobe-whimsy/api-client'
+import { formatWearDay, smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import { isDatabaseUnavailableError } from '@/lib/database-errors'
 import { AppImage as Image } from '@/components/ui/app-image'
 import { Button } from '@/components/ui/button'
@@ -169,7 +169,7 @@ function Count({ value }: { value: number }) {
 function Thumb({ src }: { src: string }) {
   return (
     <div className="relative size-10 shrink-0 overflow-hidden rounded-md bg-muted">
-      <Image src={src} alt="" fill className="object-contain" sizes="40px" />
+      <Image src={smallPhotoUrl(src)} alt="" fill className="object-contain" sizes="40px" />
     </div>
   )
 }

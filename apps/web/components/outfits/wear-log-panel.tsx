@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toDateInputValue } from '@/components/looks/look-date'
-import { formatWearDay } from '@wardrobe-whimsy/api-client'
+import { formatWearDay, smallPhotoUrl } from '@wardrobe-whimsy/api-client'
 import type { OutfitWearHistory } from '@/lib/wears'
 
 interface WearLogPanelProps {
@@ -126,7 +126,7 @@ export function WearLogPanel({ wardrobeId, outfitId, history }: WearLogPanelProp
                   className="relative size-11 shrink-0 overflow-hidden rounded-md bg-muted"
                   aria-label={`Look from ${formatWearDay(entry.day)}`}
                 >
-                  <Image src={entry.imageUrl} alt="" fill className="object-cover" sizes="44px" />
+                  <Image src={smallPhotoUrl(entry.imageUrl)} alt="" fill className="object-cover" sizes="44px" />
                 </Link>
               ) : (
                 <div className="flex size-11 shrink-0 items-center justify-center rounded-md bg-muted">
