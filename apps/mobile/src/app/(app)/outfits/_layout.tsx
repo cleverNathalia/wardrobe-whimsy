@@ -1,5 +1,6 @@
-import { Pressable, Text } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { router, Stack } from 'expo-router'
+import { AccountButton } from '@/components/account-button'
 import { stackScreenOptions } from '@/lib/navigation'
 
 // Opening a page here from another tab still puts this tab's list underneath it.
@@ -14,9 +15,12 @@ export default function OutfitsLayout() {
         options={{
           title: 'Your outfits',
           headerRight: () => (
-            <Pressable onPress={() => router.push('/outfits/combos')} accessibilityRole="button" hitSlop={12}>
-              <Text className="font-sans-medium text-sm text-primary">Colour combos</Text>
-            </Pressable>
+            <View className="flex-row items-center gap-4">
+              <Pressable onPress={() => router.push('/outfits/combos')} accessibilityRole="button" hitSlop={12}>
+                <Text className="font-sans-medium text-sm text-primary">Colour combos</Text>
+              </Pressable>
+              <AccountButton />
+            </View>
           ),
         }}
       />

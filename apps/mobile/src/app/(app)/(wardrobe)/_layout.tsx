@@ -1,25 +1,18 @@
-import { Pressable, Text } from 'react-native'
-import { useAuth } from '@clerk/expo'
 import { Stack } from 'expo-router'
+import { AccountButton } from '@/components/account-button'
 import { stackScreenOptions } from '@/lib/navigation'
 
 // Opening a page here from another tab still puts this tab's list underneath it.
 export const unstable_settings = { initialRouteName: 'index' }
 
 export default function WardrobeLayout() {
-  const { signOut } = useAuth()
-
   return (
     <Stack screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="index"
         options={{
           title: 'Your wardrobe',
-          headerRight: () => (
-            <Pressable onPress={() => signOut()} accessibilityRole="button" hitSlop={12}>
-              <Text className="font-sans-medium text-sm text-muted-foreground">Sign out</Text>
-            </Pressable>
-          ),
+          headerRight: () => <AccountButton />,
         }}
       />
       <Stack.Screen name="items/new" options={{ title: 'Add item' }} />
