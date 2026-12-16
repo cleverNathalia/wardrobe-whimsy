@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { ArrowRight, Shirt, Layers, Star } from 'lucide-react'
+import { ArrowRight, Shirt, Layers, Smartphone, Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ANDROID_PAGE_PATH } from '@/lib/android-app'
 
 export default function LandingPage() {
   return (
@@ -47,6 +48,13 @@ export default function LandingPage() {
             <Link href="/sign-in">Sign in</Link>
           </Button>
         </div>
+        <Link
+          href={ANDROID_PAGE_PATH}
+          className="mt-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <Smartphone size={16} />
+          On Android? Get the app
+        </Link>
       </section>
 
       {/* Feature strip */}
@@ -88,6 +96,10 @@ export default function LandingPage() {
         <span className="mx-2">·</span>
         <Link href="/tos" className="hover:text-foreground transition-colors">
           Terms &amp; Privacy
+        </Link>
+        <span className="mx-2">·</span>
+        <Link href={ANDROID_PAGE_PATH} className="hover:text-foreground transition-colors">
+          Android app
         </Link>
       </footer>
     </div>
