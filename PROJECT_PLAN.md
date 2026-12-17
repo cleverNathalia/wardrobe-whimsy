@@ -941,6 +941,56 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
 
 ---
 
+**Phase 12 — Premium features** *(researched 2026-12-17; proposed, nothing decided yet)*
+
+The full research, with sources, is in
+[docs/research/premium-features-2026-12.md](docs/research/premium-features-2026-12.md).
+It looked at the founders' three ideas, at competitors' pricing, and at the privacy and
+Play Store rules. None of it is legal advice.
+
+### Verdicts on the three ideas
+- **Shared wardrobes between partners: build, and keep it free.** It brings the second
+  partner in and keeps both using the app. Couple outfits need it first.
+- **AI couple outfits from both wardrobes: the premium headline.** No wardrobe app was
+  found doing this from two real closets. It costs about $0.002 per suggestion on a cheap
+  model, because only text about the clothes is sent, never the photos.
+- **"AI that trains on my photos and shows me in the outfit": drop the training, park the
+  try-on.** Current models work from one photo, so per-user training isn't needed. Try-on
+  costs $0.03–$0.23 a picture, Alta gives it away free, and it carries the heaviest legal
+  load (POPIA section 57, Illinois BIPA, EU AI labelling since 2 Aug 2026).
+
+### Proposed free vs premium split
+- **Free:** everything the app does today, partner linking, AI auto-tagging at upload
+  (issue #10), 3 AI couple outfits a month, shareable outfit cards.
+- **Premium "Duo" plan, one subscription for both linked partners:** AI suggestions with a
+  stylist's reason, AI couple outfits, an event planner (weddings, family photos), insights
+  (cost-per-wear trends, declutter prompts), weather-aware packing. About US$6.99 a month
+  or US$49.99 a year. The South African price (roughly R50–R75 a month or R360–R540 a year,
+  an estimate) is set by hand in Play. Trial of about a month.
+- **Paid credits, later and only after a lawyer's review:** virtual try-on.
+
+### Steps, in order
+| # | What | Free or premium | Blocked by |
+|---|---|---|---|
+| 1 | Decide: no per-user AI training; no-training models if try-on ever happens | Decision | — |
+| 2 | Decide: keep the `drive.file` scope only; never ask for full Drive access, which needs a yearly paid audit | Decision | — |
+| 3 | Partner linking: invite code, view-only, hide items, revoke any time, partner photos served through `/api/drive/image` with a partner check, wear logs hidden by default, in-app consent | Free | Privacy policy update |
+| 4 | Rules + cheap AI suggestions: describe items once at upload (with issue #10), the AI picks item IDs, the server checks them and falls back to the rules, the AI company is swappable, thumbs-down/report on every AI result | Auto-tagging free, AI suggestions premium | Choose an AI company and sign its DPA; in-app AI consent; quality test on our own wardrobes |
+| 5 | AI couple outfits: shared accent, same palette, tonal, contrast, twinning; same formality, one bold pattern at most | Premium, 3 free a month | 3, 4 |
+| 6 | Play Store groundwork already planned: in-app account deletion, a deletion page reachable signed out, Data safety form, production Clerk and domain | Free | Money for the account and domain (paused) |
+| 7 | Decide the developer account before charging: a personal account shows the full payments address publicly. Use a business address or an organisation account. Confirm South Africa payouts | Decision | 6 |
+| 8 | Billing: Play Billing in the app, Stripe or Paddle on the web, RevenueCat to join them per user, grace period and account hold on, no web-price links in the app outside the US | — | 6, 7 |
+| 9 | Launch the Duo plan | Premium | 5, 8 |
+| 10 | Recruit six couples as the Play closed testers, to test linking and couple outfits before charging | — | 6 |
+| 11 | Event planner, insights, weather-aware packing; shareable couple-look cards | Planner/insights/packing premium, cards free | 4 for the planner |
+| 12 | Virtual try-on: parked. If revisited: credits, the user's own in-app photo, 18+, no swimwear or underwear, AI label, report button, short data retention | Premium credits | Lawyer review (POPIA s57, BIPA, DPIA, EU AI Act); quality test on our Looks photos |
+
+Points to check before relying on them: whether a web purchase may unlock the Android app
+(ask Play support), whether South Africa is a supported Play merchant country, and the
+current closed-test rule for new personal accounts.
+
+---
+
 ## Verification (per phase, when implemented)
 
 - **Phase 1:** `next dev`; `/` renders; navigating to `/(app)` while signed out redirects
@@ -1000,6 +1050,8 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
   - [x] Download the APK from the website's `/android` page until the app is on Google
         Play. Builds are published as GitHub releases with
         `apps/mobile/scripts/publish-apk.sh <build id>` — PR #68
+  - [x] Accessibility pass on the website and the phone (contrast, focus, labels,
+        collage buttons, 44pt targets); the phone now uses the website's plum and teal — PR #69
   - [ ] Still to do: iOS testing, a production Clerk instance and Play Store listing
         before release, and the Google Photos handoff (waits on the Picker scope passing
         Google's verification, as on the website).
@@ -1031,3 +1083,6 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
   - [x] 11b — Trips core (schema, API, packing list, gallery + trip page) — PR #48, live 2026-11-27
   - [x] 11c — Suggest outfits from the trip's items ("Mix and match" on the trip page)
   - [x] Mobile: native packing checklist — PR #61
+- [ ] Phase 12 — Premium features (proposed 2026-12-17, nothing decided yet). Verdicts, the
+      free vs premium split and 12 steps are in the Phase 12 section above; research in
+      `docs/research/premium-features-2026-12.md`.
