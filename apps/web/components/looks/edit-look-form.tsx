@@ -119,8 +119,12 @@ export function EditLookForm({ wardrobeId, look, outfits, googlePhotosEnabled = 
 
           <div className="space-y-1.5">
             <Label htmlFor="wornAt">Worn on *</Label>
-            <Input id="wornAt" type="date" {...register('wornAt')} />
-            {errors.wornAt && <p className="text-xs text-destructive">{errors.wornAt.message}</p>}
+            <Input id="wornAt" type="date" {...register('wornAt')} aria-required aria-invalid={!!errors.wornAt} aria-describedby={errors.wornAt ? 'wornAt-error' : undefined} />
+            {errors.wornAt && (
+              <p id="wornAt-error" role="alert" className="text-xs text-destructive">
+                {errors.wornAt.message}
+              </p>
+            )}
           </div>
 
           <OutfitLinkSelect outfits={outfits} value={outfitId} onChange={setOutfitId} />
@@ -133,7 +137,7 @@ export function EditLookForm({ wardrobeId, look, outfits, googlePhotosEnabled = 
           {/* The collage this look recreates, when one is linked. */}
           {look.outfit && look.outfit.items.length > 0 && (
             <div className="space-y-2">
-              <Label>{look.outfit.name}</Label>
+              <p className="text-sm font-medium text-foreground">{look.outfit.name}</p>
               <div className="flex gap-2 flex-wrap">
                 {look.outfit.items.slice(0, 6).map((outfitItem) => (
                   <div

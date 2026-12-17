@@ -38,7 +38,7 @@ const ibmPlexMono = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'Wardrobe Whimsy',
+  title: { default: 'Wardrobe Whimsy', template: '%s · Wardrobe Whimsy' },
   description: 'Your personal wardrobe and outfit organiser.',
 }
 

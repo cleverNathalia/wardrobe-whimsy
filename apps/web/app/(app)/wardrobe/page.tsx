@@ -10,6 +10,9 @@ import { ConnectGoogleDrive } from '@/components/wardrobe/connect-google-drive'
 import { Button } from '@/components/ui/button'
 import { DataUnavailable } from '@/components/ui/data-unavailable'
 import { isDatabaseUnavailableError } from '@/lib/database-errors'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Wardrobe' }
 
 type WardrobePageProps = { searchParams: Promise<{ google?: string }> }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 /** The pseudo-category meaning "don't filter". Not a real category name. */
@@ -34,12 +35,14 @@ export function CategoryFilter({ categories, value, onChange }: CategoryFilterPr
           onClick={() => onChange(category)}
           aria-pressed={value === category}
           className={cn(
-            'px-3 py-1 rounded-full text-xs font-medium transition-colors',
+            'inline-flex min-h-9 items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-colors',
             value === category
               ? 'bg-primary text-primary-foreground'
               : 'bg-muted text-muted-foreground hover:bg-muted/80'
           )}
         >
+          {/* The tick shows the choice without relying on the fill colour. */}
+          {value === category && <Check size={12} />}
           {category}
         </button>
       ))}

@@ -9,6 +9,9 @@ import { EmptyColourCombos } from '@/components/colour-combos/empty-colour-combo
 import { Button } from '@/components/ui/button'
 import { DataUnavailable } from '@/components/ui/data-unavailable'
 import { isDatabaseUnavailableError } from '@/lib/database-errors'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Colour combos' }
 
 async function loadColourCombosPage() {
   try {

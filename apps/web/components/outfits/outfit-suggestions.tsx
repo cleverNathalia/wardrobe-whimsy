@@ -117,6 +117,11 @@ export function OutfitSuggestions({ wardrobeId, defaultName }: OutfitSuggestions
         </Button>
       </div>
 
+      {/* Read out when suggestions arrive, since they appear below the button. */}
+      <p role="status" className="sr-only">
+        {suggestions ? (suggestions.length > 0 ? `${suggestions.length} suggestion${suggestions.length === 1 ? '' : 's'} below.` : 'Nothing to suggest.') : ''}
+      </p>
+
       {suggestions?.length === 0 && (
         <p className="rounded-xl border border-border bg-card p-6 text-center text-sm text-muted-foreground">
           Nothing to suggest for that yet. Suggestions need a top and a bottom, or a dress or jumpsuit, that suit

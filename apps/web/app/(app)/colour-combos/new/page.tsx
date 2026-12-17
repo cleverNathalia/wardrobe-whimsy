@@ -5,6 +5,9 @@ import { getCurrentUser } from '@/lib/auth'
 import { listOutfits } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { ColourComboForm } from '@/components/colour-combos/colour-combo-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'New colour combo' }
 
 export default async function NewColourComboPage() {
   const user = await getCurrentUser()

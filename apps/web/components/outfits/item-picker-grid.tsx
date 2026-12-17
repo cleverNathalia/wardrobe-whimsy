@@ -57,13 +57,15 @@ export function ItemPickerGrid({ items, selectedIds, onChange }: ItemPickerGridP
                 key={item.id}
                 type="button"
                 onClick={() => toggle(item.id)}
+                aria-pressed={selected}
                 className={cn(
                   'relative rounded-lg overflow-hidden border-2 transition-all text-left',
                   selected ? 'border-primary' : 'border-transparent',
                 )}
               >
                 <div className="aspect-square relative bg-muted">
-                  <Image src={smallPhotoUrl(item.imageUrl)} alt={item.name} fill className="object-cover" sizes="160px" />
+                  {/* The name is in the caption below, so the photo would only repeat it. */}
+                  <Image src={smallPhotoUrl(item.imageUrl)} alt="" fill className="object-cover" sizes="160px" />
                   {selected && (
                     <div className="absolute inset-0 bg-primary/20 flex items-center justify-center">
                       <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
@@ -72,7 +74,7 @@ export function ItemPickerGrid({ items, selectedIds, onChange }: ItemPickerGridP
                     </div>
                   )}
                 </div>
-                <p className="text-[11px] font-medium text-foreground truncate px-1.5 py-1">{item.name}</p>
+                <p className="text-xs font-medium text-foreground truncate px-1.5 py-1">{item.name}</p>
               </button>
             )
           })}

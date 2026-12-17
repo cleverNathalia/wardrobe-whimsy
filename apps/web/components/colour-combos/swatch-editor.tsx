@@ -140,7 +140,8 @@ export function SwatchEditor({ value, onChange }: SwatchEditorProps) {
             maxLength={7}
             spellCheck={false}
             onChange={(e) => setDraft(e.target.value.startsWith('#') ? e.target.value : `#${e.target.value}`)}
-            aria-invalid={!draftValid}
+            // Only once a full code is typed: flagging every half-typed one is noise.
+            aria-invalid={draft.length >= 7 && !draftValid}
             className="font-mono"
           />
         </div>

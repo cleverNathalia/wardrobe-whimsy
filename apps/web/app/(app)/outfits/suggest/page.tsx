@@ -5,6 +5,9 @@ import { getCurrentUser } from '@/lib/auth'
 import { suggestOutfitName } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { OutfitSuggestions } from '@/components/outfits/outfit-suggestions'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Outfit suggestions' }
 
 export default async function SuggestOutfitPage() {
   const user = await getCurrentUser()

@@ -128,7 +128,7 @@ export function TripForm({ wardrobeId, outfits, trip }: TripFormProps) {
           </div>
         </div>
         {datesError ? (
-          <p className="text-sm text-destructive">{datesError}</p>
+          <p role="alert" className="text-sm text-destructive">{datesError}</p>
         ) : (
           <p className="text-xs text-muted-foreground">Optional. With dates, the trip shows what you actually wore.</p>
         )}

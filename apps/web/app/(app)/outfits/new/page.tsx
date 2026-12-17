@@ -6,6 +6,9 @@ import { listClothingItems, suggestOutfitName } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { getTripSummary } from '@/lib/trips'
 import { OutfitForm } from '@/components/outfits/outfit-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'New outfit' }
 
 async function loadNewOutfitPage(tripId: string | undefined) {
   const { userId, wardrobeId } = await requireDefaultWardrobe()

@@ -6,6 +6,9 @@ import { getClothingItem } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { EditItemForm } from '@/components/wardrobe/edit-item-form'
 import { Badge } from '@/components/ui/badge'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Item' }
 
 async function loadItemPage(id: string) {
   const { userId, wardrobeId } = await requireDefaultWardrobe()

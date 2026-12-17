@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { ANDROID_PAGE_PATH, APK_DOWNLOAD_PATH, APK_SIZE_LABEL } from '@/lib/android-app'
 
 export const metadata: Metadata = {
-  title: 'Get the Android app · Wardrobe Whimsy',
+  title: 'Get the Android app',
   description: 'Download Wardrobe Whimsy for Android and install it on your phone.',
 }
 

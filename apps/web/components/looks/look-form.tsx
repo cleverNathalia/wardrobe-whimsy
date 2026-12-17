@@ -107,8 +107,12 @@ export function LookForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="wornAt">Worn on *</Label>
-            <Input id="wornAt" type="date" {...register('wornAt')} />
-            {errors.wornAt && <p className="text-xs text-destructive">{errors.wornAt.message}</p>}
+            <Input id="wornAt" type="date" {...register('wornAt')} aria-required aria-invalid={!!errors.wornAt} aria-describedby={errors.wornAt ? 'wornAt-error' : undefined} />
+            {errors.wornAt && (
+              <p id="wornAt-error" role="alert" className="text-xs text-destructive">
+                {errors.wornAt.message}
+              </p>
+            )}
           </div>
 
           <OutfitLinkSelect outfits={outfits} value={outfitId} onChange={setOutfitId} />

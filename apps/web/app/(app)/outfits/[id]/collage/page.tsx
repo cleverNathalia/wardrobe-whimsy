@@ -5,6 +5,9 @@ import { getCurrentUser } from '@/lib/auth'
 import { getOutfit } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { CollageCanvas } from '@/components/outfits/collage-canvas'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Arrange the collage' }
 
 interface Props {
   params: Promise<{ id: string }>

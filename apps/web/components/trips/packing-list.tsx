@@ -178,6 +178,8 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
                   title="Only one outfit uses this — the first thing to cut if you want to pack lighter."
                 >
                   1 outfit only
+                  {/* The tooltip only reaches mouse users, so screen readers get it here. */}
+                  <span className="sr-only">: the first thing to cut if you want to pack lighter</span>
                 </span>
               )}
               {item.loose && (

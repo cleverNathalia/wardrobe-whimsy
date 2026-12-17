@@ -105,8 +105,12 @@ export function AddItemForm({ wardrobeId, googlePhotosEnabled = false, defaultNa
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="name">Name *</Label>
-            <Input id="name" placeholder="e.g. Blue linen shirt" {...register('name')} />
-            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+            <Input id="name" placeholder="e.g. Blue linen shirt" {...register('name')} aria-required aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined} />
+            {errors.name && (
+              <p id="name-error" role="alert" className="text-xs text-destructive">
+                {errors.name.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -117,9 +121,9 @@ export function AddItemForm({ wardrobeId, googlePhotosEnabled = false, defaultNa
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label>Category *</Label>
+            <Label htmlFor="add-item-form-category">Category *</Label>
             <Select onValueChange={(v) => setValue('category', v)}>
-              <SelectTrigger>
+              <SelectTrigger id="add-item-form-category" aria-required aria-invalid={!!errors.category} aria-describedby={errors.category ? 'category-error' : undefined}>
                 <SelectValue placeholder="Select category" />
               </SelectTrigger>
               <SelectContent>
@@ -133,7 +137,11 @@ export function AddItemForm({ wardrobeId, googlePhotosEnabled = false, defaultNa
                 ))}
               </SelectContent>
             </Select>
-            {errors.category && <p className="text-xs text-destructive">{errors.category.message}</p>}
+            {errors.category && (
+              <p id="category-error" role="alert" className="text-xs text-destructive">
+                {errors.category.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -154,9 +162,9 @@ export function AddItemForm({ wardrobeId, googlePhotosEnabled = false, defaultNa
         <SeasonPicker onChange={(seasons) => setValue('seasons', seasons)} />
 
         <div className="space-y-1.5">
-          <Label>Occasion</Label>
+          <Label htmlFor="add-item-form-occasion">Occasion</Label>
           <Select onValueChange={(v) => setValue('occasion', v)}>
-            <SelectTrigger>
+            <SelectTrigger id="add-item-form-occasion">
               <SelectValue placeholder="Any occasion" />
             </SelectTrigger>
             <SelectContent>

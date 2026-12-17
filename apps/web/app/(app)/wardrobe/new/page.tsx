@@ -5,6 +5,9 @@ import { getCurrentUser } from '@/lib/auth'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { suggestItemName } from '@/lib/wardrobe-db'
 import { AddItemForm } from '@/components/wardrobe/add-item-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Add an item' }
 
 const HAS_GOOGLE_PHOTOS = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
 

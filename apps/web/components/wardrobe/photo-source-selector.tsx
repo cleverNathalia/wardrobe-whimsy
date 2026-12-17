@@ -25,6 +25,8 @@ interface PhotoSourceSelectorProps {
   uploadAvailable?: boolean
   googlePhotosEnabled?: boolean
   existingImageUrl?: string
+  /** What the existing photo shows, for screen readers. */
+  photoDescription?: string
 }
 
 export function PhotoSourceSelector({
@@ -33,6 +35,7 @@ export function PhotoSourceSelector({
   uploadAvailable = true,
   googlePhotosEnabled = false,
   existingImageUrl,
+  photoDescription,
 }: PhotoSourceSelectorProps) {
   const [activeSource, setActiveSource] = useState<Source>('manual')
 
@@ -41,6 +44,7 @@ export function PhotoSourceSelector({
       <ImageUploader
         disabled={!uploadAvailable}
         existingImageUrl={existingImageUrl}
+          photoDescription={photoDescription}
         onChange={(pending) => onChange(pending, 'manual')}
       />
     )
@@ -113,6 +117,7 @@ export function PhotoSourceSelector({
         <ImageUploader
           disabled={!uploadAvailable}
           existingImageUrl={existingImageUrl}
+          photoDescription={photoDescription}
           onChange={(pending) => onChange(pending, 'manual')}
         />
       ) : (

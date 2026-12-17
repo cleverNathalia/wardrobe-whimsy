@@ -83,14 +83,18 @@ export function OutfitForm({ wardrobeId, wardrobeItems, defaultName, tripId }: O
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="name">Name *</Label>
-            <Input id="name" placeholder="e.g. Sunday brunch look" {...register('name')} />
-            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+            <Input id="name" placeholder="e.g. Sunday brunch look" {...register('name')} aria-required aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined} />
+            {errors.name && (
+              <p id="name-error" role="alert" className="text-xs text-destructive">
+                {errors.name.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
-            <Label>Occasion</Label>
+            <Label htmlFor="outfit-form-occasion">Occasion</Label>
             <Select onValueChange={(v) => setValue('occasion', v)}>
-              <SelectTrigger><SelectValue placeholder="Any occasion" /></SelectTrigger>
+              <SelectTrigger id="outfit-form-occasion"><SelectValue placeholder="Any occasion" /></SelectTrigger>
               <SelectContent>
                 {OCCASIONS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
               </SelectContent>
@@ -100,9 +104,9 @@ export function OutfitForm({ wardrobeId, wardrobeItems, defaultName, tripId }: O
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label>Season</Label>
+            <Label htmlFor="outfit-form-season">Season</Label>
             <Select onValueChange={(v) => setValue('season', v)}>
-              <SelectTrigger><SelectValue placeholder="Any season" /></SelectTrigger>
+              <SelectTrigger id="outfit-form-season"><SelectValue placeholder="Any season" /></SelectTrigger>
               <SelectContent>
                 {SEASONS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
               </SelectContent>

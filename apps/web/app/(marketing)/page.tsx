@@ -28,6 +28,7 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
+      <main className="flex-1 flex flex-col">
       <section className="flex-1 flex flex-col items-center justify-center text-center px-4 py-24 sm:py-32">
         <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground mb-6">
           Your closet, beautifully organised
@@ -64,7 +65,7 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded-md bg-primary/10 flex items-center justify-center">
               <Shirt size={20} className="text-primary" />
             </div>
-            <h3 className="font-sans font-semibold text-foreground">Catalogue your clothes</h3>
+            <h2 className="font-sans text-base font-semibold text-foreground">Catalogue your clothes</h2>
             <p className="text-muted-foreground text-sm">
               Upload photos and add details — category, colour, season, occasion.
             </p>
@@ -73,7 +74,7 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded-md bg-secondary flex items-center justify-center">
               <Layers size={20} className="text-secondary-foreground" />
             </div>
-            <h3 className="font-sans font-semibold text-foreground">Build outfit collages</h3>
+            <h2 className="font-sans text-base font-semibold text-foreground">Build outfit collages</h2>
             <p className="text-muted-foreground text-sm">
               Drag, scale, and layer clothing items into visual collages. Save your best combinations as outfits.
             </p>
@@ -82,13 +83,14 @@ export default function LandingPage() {
             <div className="w-10 h-10 rounded-md bg-gold/20 flex items-center justify-center">
               <Star size={20} className="text-gold" />
             </div>
-            <h3 className="font-sans font-semibold text-foreground">Track what you wear</h3>
+            <h2 className="font-sans text-base font-semibold text-foreground">Track what you wear</h2>
             <p className="text-muted-foreground text-sm">
               Log wear dates and see what actually gets used. Discover your real favourites, retire what you never reach for.
             </p>
           </div>
         </div>
       </section>
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">

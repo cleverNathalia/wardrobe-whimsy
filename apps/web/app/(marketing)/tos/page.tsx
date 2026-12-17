@@ -15,7 +15,7 @@ const CONTACT_EMAIL = 'daniellemybackup1@gmail.com'
 const LAST_UPDATED = '18 September 2026'
 
 export const metadata: Metadata = {
-  title: 'Terms & Privacy · Wardrobe Whimsy',
+  title: 'Terms & Privacy',
   description: 'The terms of service and privacy policy for Wardrobe Whimsy.',
 }
 
@@ -128,6 +128,7 @@ export default function TermsPage() {
               className="text-primary underline underline-offset-2"
             >
               Google account permissions
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             . Disconnecting stops the app reaching your photos; it does not delete them from your
             Drive, because they are yours. To have your account and stored details deleted, email us

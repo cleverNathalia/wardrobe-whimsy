@@ -39,11 +39,12 @@ export function ClothingItemCard({ item }: ClothingItemCardProps) {
         {item.isFavourite && (
           <span className="absolute top-2 right-2 p-1 rounded-full bg-background/80 backdrop-blur-sm">
             <Heart size={14} className="fill-rose-500 text-rose-500" />
+            <span className="sr-only">Favourite</span>
           </span>
         )}
         {item.status === 'DRAFT' && (
           <span className="absolute top-2 left-2">
-            <Badge variant="muted" className="text-[10px]">Draft</Badge>
+            <Badge variant="muted" className="text-xs">Draft</Badge>
           </span>
         )}
       </div>
