@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AccessibilityInfo, Platform, Pressable, ScrollView, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated'
 import {
   GestureDetector,
@@ -14,6 +14,7 @@ import {
   BASE_ITEM_FRACTION,
   MAX_SCALE,
   MIN_SCALE,
+  NUDGE_STEP,
   ROTATE_STEP,
   SCALE_STEP,
   STAGE_ASPECT_RATIO,
@@ -25,10 +26,12 @@ import {
   type OutfitItemWithClothingItem,
 } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
+import { Chip } from '@/components/form'
 import { colours } from '@/lib/theme'
 
 /** A tap of a button turns more than an arrow key on the website: fingers are slower than keys. */
 const BUTTON_ROTATE_STEP = ROTATE_STEP * 3
+const BUTTON_MOVE_STEP = NUDGE_STEP * 5
 
 type GestureName = 'pan' | 'pinch' | 'rotation'
 
@@ -201,6 +204,18 @@ export function CollageEditor({ items, placements, onChange }: CollageEditorProp
     )
   }
 
+  const status =
+    selected && selectedName
+      ? `${selectedName}: ${Math.round(selected.positionX * 100)}% across, ${Math.round(selected.positionY * 100)}% down, ${Math.round(selected.scale * 100)}% size, ${Math.round(selected.rotation)}°, layer ${selected.zIndex + 1} of ${placements.length}`
+      : 'Drag an item to move it. Tap one to select it, then pinch and twist with two fingers, or use the buttons.'
+
+  // Each button press changes what's on screen with nothing to feel or hear,
+  // so the new position is spoken. Android does this through the live region
+  // on the status text below; iOS needs telling.
+  useEffect(() => {
+    if (Platform.OS === 'ios' && selected) AccessibilityInfo.announceForAccessibility(status)
+  }, [status, selected])
+
   return (
     <View className="flex-1 gap-3">
       <View
@@ -212,7 +227,10 @@ export function CollageEditor({ items, placements, onChange }: CollageEditorProp
             <View
               style={{ width, height }}
               className="overflow-hidden rounded-xl border border-border bg-muted"
-              accessibilityLabel="Collage. Drag an item to move it; pinch and twist to resize and rotate the selected item."
+              // One element for screen readers: the items can't be found by touch
+              // without sight, so they're chosen with the buttons below instead.
+              accessible
+              accessibilityLabel={`Collage of ${placements.length} item${placements.length === 1 ? '' : 's'}. Choose one with the item buttons below to arrange it.`}
             >
               {[...placements]
                 .sort((a, b) => a.zIndex - b.zIndex)
@@ -237,11 +255,51 @@ export function CollageEditor({ items, placements, onChange }: CollageEditorProp
       </View>
 
       <View className="gap-2 px-4">
-        <Text className="text-center font-sans text-xs text-muted-foreground">
-          {selected && selectedName
-            ? `${selectedName}: ${Math.round(selected.scale * 100)}% size, ${Math.round(selected.rotation)}°, layer ${selected.zIndex + 1} of ${placements.length}`
-            : 'Drag an item to move it. Tap one to select it, then pinch and twist with two fingers.'}
+        <Text accessibilityLiveRegion="polite" className="text-center font-sans text-xs text-muted-foreground">
+          {status}
         </Text>
+
+        {/* Choosing an item without tapping its spot on the stage: needed by screen
+            reader and switch users, and handy when items overlap. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
+          {[...placements]
+            .sort((a, b) => b.zIndex - a.zIndex)
+            .map((placement) => (
+              <Chip
+                key={placement.clothingItemId}
+                label={itemsById.get(placement.clothingItemId)?.clothingItem.name ?? 'Item'}
+                selected={placement.clothingItemId === selectedId}
+                onPress={() => select(placement.clothingItemId)}
+              />
+            ))}
+        </ScrollView>
+
+        <View className={`flex-row gap-2 ${selected ? '' : 'opacity-40'}`}>
+          <ToolButton
+            label="←"
+            a11y="Move left"
+            disabled={!selected}
+            onPress={() => adjust((p) => ({ positionX: clamp(p.positionX - BUTTON_MOVE_STEP, 0, 1) }))}
+          />
+          <ToolButton
+            label="↑"
+            a11y="Move up"
+            disabled={!selected}
+            onPress={() => adjust((p) => ({ positionY: clamp(p.positionY - BUTTON_MOVE_STEP, 0, 1) }))}
+          />
+          <ToolButton
+            label="↓"
+            a11y="Move down"
+            disabled={!selected}
+            onPress={() => adjust((p) => ({ positionY: clamp(p.positionY + BUTTON_MOVE_STEP, 0, 1) }))}
+          />
+          <ToolButton
+            label="→"
+            a11y="Move right"
+            disabled={!selected}
+            onPress={() => adjust((p) => ({ positionX: clamp(p.positionX + BUTTON_MOVE_STEP, 0, 1) }))}
+          />
+        </View>
         <View className={`flex-row gap-2 ${selected ? '' : 'opacity-40'}`}>
           <ToolButton
             label="Smaller"
@@ -368,6 +426,7 @@ function ToolButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y ?? label}
+      accessibilityState={{ disabled }}
       className="min-h-11 flex-1 items-center justify-center rounded-lg border border-border bg-card px-2 active:opacity-80"
     >
       <Text className="font-sans-medium text-sm text-foreground">{label}</Text>

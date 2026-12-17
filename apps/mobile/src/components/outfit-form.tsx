@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 import { OCCASIONS, OutfitCreateSchema, SEASONS, type ClothingItem } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
-import { Chip, Field, Input } from '@/components/form'
+import { announceErrors, Chip, Field, Input } from '@/components/form'
 import type { OutfitDetails } from '@/lib/use-outfits'
 
 const DetailsSchema = OutfitCreateSchema.omit({ tripId: true, tags: true })
@@ -58,6 +58,7 @@ export function OutfitForm({ items, initial, submitLabel, onSubmit }: OutfitForm
       const found: Record<string, string> = {}
       for (const issue of parsed.error.issues) found[String(issue.path[0])] ??= issue.message
       setErrors(found)
+      announceErrors(found)
       return
     }
     setErrors({})

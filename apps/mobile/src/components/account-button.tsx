@@ -78,9 +78,17 @@ export function AccountButton() {
       </Pressable>
 
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-        {/* Tapping outside the sheet closes it. */}
-        <Pressable className="flex-1 justify-end bg-black/30" onPress={() => setOpen(false)} accessibilityLabel="Close">
-          <Pressable onPress={() => {}} accessible={false}>
+        <View className="flex-1 justify-end bg-black/30">
+          {/* Tapping outside the sheet closes it. A sibling behind the sheet, not
+              its parent: a pressable parent makes iOS read the whole sheet as one
+              "Close" button, so VoiceOver couldn't reach the rows inside. */}
+          <Pressable
+            className="absolute inset-0"
+            onPress={() => setOpen(false)}
+            accessible={false}
+            importantForAccessibility="no"
+          />
+          <View accessibilityViewIsModal onAccessibilityEscape={() => setOpen(false)}>
             <SafeAreaView edges={['bottom']} className="rounded-t-2xl bg-background px-4 pb-4 pt-5">
               <View className="flex-row items-center gap-3 pb-4">
                 <Avatar size={48} imageUrl={user.imageUrl} fallback={fallback} />
@@ -103,9 +111,18 @@ export function AccountButton() {
                 <View className="h-px bg-border" />
                 <SheetRow label="Sign out" destructive onPress={confirmSignOut} />
               </View>
+
+              {/* A visible way out for anyone who can't tap the dimmed area or swipe back. */}
+              <Pressable
+                onPress={() => setOpen(false)}
+                accessibilityRole="button"
+                className="mt-3 min-h-12 items-center justify-center rounded-xl active:bg-muted"
+              >
+                <Text className="font-sans-medium text-base text-foreground">Close</Text>
+              </Pressable>
             </SafeAreaView>
-          </Pressable>
-        </Pressable>
+          </View>
+        </View>
       </Modal>
     </>
   )
@@ -126,6 +143,8 @@ function SheetRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
       className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-3 active:bg-muted"
     >
       <View className="flex-1">

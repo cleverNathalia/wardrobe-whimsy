@@ -1,6 +1,9 @@
 import { UserProfile } from '@clerk/nextjs'
 import { AndroidAppCard } from '@/components/settings/android-app-card'
 import { GoogleDriveSettings } from '@/components/settings/google-drive-settings'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Settings' }
 
 type SettingsPageProps = { searchParams: Promise<{ google?: string }> }
 

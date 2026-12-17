@@ -48,7 +48,7 @@ export function TripSuggestions({ possibleCount, plannedCount, onSuggest, onAdd 
   return (
     <View className="mx-4 mt-6 gap-3 rounded-xl border border-border bg-card p-4">
       <View className="gap-1">
-        <Text className="font-serif text-xl text-foreground">Mix and match</Text>
+        <Text accessibilityRole="header" className="font-serif text-xl text-foreground">Mix and match</Text>
         <Text className="font-sans text-sm text-muted-foreground">
           {possibleCount > plannedCount
             ? `What you're packing could make up to ${possibleCount} outfits — ${plannedCount} are planned so far.`

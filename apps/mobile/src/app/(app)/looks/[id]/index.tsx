@@ -85,7 +85,7 @@ export default function LookScreen() {
       </View>
 
       <View className="gap-1 px-4 pt-5">
-        <Text className="font-serif text-3xl text-foreground">{title}</Text>
+        <Text accessibilityRole="header" className="font-serif text-3xl text-foreground">{title}</Text>
         <Text className="font-sans text-sm text-muted-foreground">
           {look.outfit ? `Wearing ${look.outfit.name}` : 'Not linked to an outfit'}
         </Text>

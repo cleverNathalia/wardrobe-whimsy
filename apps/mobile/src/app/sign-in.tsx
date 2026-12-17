@@ -70,7 +70,7 @@ export default function SignInScreen() {
         className="flex-1 justify-center px-6"
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <Text className="font-serif text-4xl text-foreground">Wardrobe Whimsy</Text>
+        <Text accessibilityRole="header" className="font-serif text-4xl text-foreground">Wardrobe Whimsy</Text>
         <Text className="mt-2 font-sans text-base text-muted-foreground">
           Your wardrobe, outfits and looks — on your phone.
         </Text>
@@ -87,6 +87,9 @@ export default function SignInScreen() {
           onPress={signInWithGoogle}
           disabled={busy}
           accessibilityRole="button"
+          // A fixed name, so it isn't lost while the spinner replaces the text.
+          accessibilityLabel="Continue with Google"
+          accessibilityState={{ busy, disabled: busy }}
           className="min-h-12 flex-row items-center justify-center rounded-lg border border-border bg-card px-4 active:opacity-80"
         >
           {busy ? (
@@ -96,7 +99,11 @@ export default function SignInScreen() {
           )}
         </Pressable>
 
-        {error && <Text className="mt-4 font-sans text-sm text-destructive">{error}</Text>}
+        {error && (
+          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mt-4 font-sans text-sm text-destructive">
+            {error}
+          </Text>
+        )}
 
         {/* Development only: the address to put on Clerk's redirect allowlist. */}
         {__DEV__ && (
@@ -172,7 +179,7 @@ function EmailCodeSignIn() {
     }
   }
 
-  const input = 'mt-10 min-h-12 rounded-lg border border-border bg-card px-3 font-sans text-base text-foreground'
+  const input = 'mt-10 min-h-12 rounded-lg border border-input bg-card px-3 font-sans text-base text-foreground'
 
   return (
     <View>
@@ -185,6 +192,7 @@ function EmailCodeSignIn() {
             value={code}
             onChangeText={setCode}
             placeholder="6-digit code"
+            accessibilityLabel="6-digit code"
             placeholderTextColor={colours.mutedForeground}
             keyboardType="number-pad"
             autoComplete="one-time-code"
@@ -199,6 +207,7 @@ function EmailCodeSignIn() {
           value={email}
           onChangeText={setEmail}
           placeholder="Email address"
+          accessibilityLabel="Email address"
           placeholderTextColor={colours.mutedForeground}
           keyboardType="email-address"
           autoComplete="email"
@@ -213,6 +222,8 @@ function EmailCodeSignIn() {
         onPress={codeSent ? checkCode : sendCode}
         disabled={busy}
         accessibilityRole="button"
+        accessibilityLabel={codeSent ? 'Sign in' : 'Email me a code'}
+        accessibilityState={{ busy, disabled: busy }}
         className="mt-3 min-h-12 flex-row items-center justify-center rounded-lg bg-primary px-4 active:opacity-80"
       >
         {busy ? (
@@ -232,14 +243,17 @@ function EmailCodeSignIn() {
             setError(null)
           }}
           accessibilityRole="button"
-          className="mt-3 items-center"
-          hitSlop={8}
+          className="mt-1 min-h-11 items-center justify-center"
         >
           <Text className="font-sans-medium text-sm text-muted-foreground">Use a different email</Text>
         </Pressable>
       )}
 
-      {error && <Text className="mt-3 font-sans text-sm text-destructive">{error}</Text>}
+      {error && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="mt-3 font-sans text-sm text-destructive">
+          {error}
+        </Text>
+      )}
     </View>
   )
 }

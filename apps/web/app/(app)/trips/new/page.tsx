@@ -5,6 +5,9 @@ import { getCurrentUser } from '@/lib/auth'
 import { listOutfits } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { TripForm } from '@/components/trips/trip-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'New trip' }
 
 export default async function NewTripPage() {
   const user = await getCurrentUser()

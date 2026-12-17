@@ -88,6 +88,11 @@ export function TripSuggestions({ wardrobeId, tripId, defaultName, possibleCount
         </Button>
       </div>
 
+      {/* Read out when suggestions arrive, since they appear below the button. */}
+      <p role="status" className="sr-only">
+        {suggestions ? (suggestions.length > 0 ? `${suggestions.length} suggestion${suggestions.length === 1 ? '' : 's'} below.` : 'Nothing to suggest.') : ''}
+      </p>
+
       {suggestions?.length === 0 && (
         <p className="text-sm text-muted-foreground">
           No new combinations to suggest. Every top and bottom on the list is already paired up in an outfit, or

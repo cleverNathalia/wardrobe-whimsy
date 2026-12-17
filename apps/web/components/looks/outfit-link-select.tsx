@@ -19,13 +19,13 @@ interface OutfitLinkSelectProps {
 export function OutfitLinkSelect({ outfits, value, onChange }: OutfitLinkSelectProps) {
   return (
     <div className="space-y-1.5">
-      <Label>Outfit</Label>
+      <Label htmlFor="outfit-link-select-outfit">Outfit</Label>
       <Select
         value={value ?? NONE}
         onValueChange={(v) => onChange(v === NONE ? null : v)}
         disabled={outfits.length === 0}
       >
-        <SelectTrigger>
+        <SelectTrigger id="outfit-link-select-outfit">
           <SelectValue placeholder="No outfit" />
         </SelectTrigger>
         <SelectContent>

@@ -70,14 +70,15 @@ export function ConnectGoogleDrive({
         <HardDrive size={20} className="text-muted-foreground" />
       </div>
       <div>
-        <h2 className="font-serif text-xl font-medium text-foreground">Connect Google Drive</h2>
+        {/* The page heading: this panel is the whole wardrobe page until Drive is connected. */}
+        <h1 className="font-serif text-xl font-medium text-foreground">Connect Google Drive</h1>
         <p className="text-sm text-muted-foreground mt-1.5">
           We&apos;ll create a folder called <strong>Wardrobe Whimsy</strong> in your Google Drive and keep your
           photos there. They stay in your Drive, owned by you — not on our servers.
         </p>
       </div>
 
-      {error && <p className="text-xs text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-xs text-destructive">{error}</p>}
 
       {isGoogleConnected ? (
         <Button onClick={createFolder} loading={loading} disabled={loading} className="w-full">

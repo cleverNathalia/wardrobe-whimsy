@@ -133,7 +133,7 @@ function StatTile({ label, value, hint, onPress }: { label: string; value: numbe
 function Panel({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <View className="rounded-xl border border-border bg-card p-4">
-      <Text className="font-serif text-xl text-foreground">{title}</Text>
+      <Text accessibilityRole="header" className="font-serif text-xl text-foreground">{title}</Text>
       {description && <Text className="mt-0.5 font-sans text-xs text-muted-foreground">{description}</Text>}
       <View className="mt-2">{children}</View>
     </View>

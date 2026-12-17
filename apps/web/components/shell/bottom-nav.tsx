@@ -58,10 +58,12 @@ export function BottomNav() {
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex w-18 shrink-0 snap-start flex-col items-center justify-center gap-1 py-2 min-h-(--touch-target) text-xs font-medium transition-colors duration-120',
+                  'relative flex w-18 shrink-0 snap-start flex-col items-center justify-center gap-1 py-2 min-h-(--touch-target) text-xs font-medium transition-colors duration-120',
                   active ? 'text-primary' : 'text-muted-foreground',
                 )}
               >
+                {/* A bar as well as the colour, so the current tab doesn't rely on colour alone. */}
+                {active && <span aria-hidden className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-primary" />}
                 <Icon size={20} />
                 <span>{label}</span>
               </Link>

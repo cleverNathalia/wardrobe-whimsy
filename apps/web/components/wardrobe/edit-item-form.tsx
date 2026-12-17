@@ -102,6 +102,7 @@ export function EditItemForm({ wardrobeId, item, googlePhotosEnabled = false }: 
           wardrobeId={wardrobeId}
           googlePhotosEnabled={googlePhotosEnabled}
           existingImageUrl={item.imageUrl}
+          photoDescription={item.name}
           onChange={(pending, source) => {
             setPhoto(pending)
             if (pending) setValue('imageSource', source)
@@ -115,8 +116,12 @@ export function EditItemForm({ wardrobeId, item, googlePhotosEnabled = false }: 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="name">Name *</Label>
-            <Input id="name" {...register('name')} />
-            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+            <Input id="name" {...register('name')} aria-required aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined} />
+            {errors.name && (
+              <p id="name-error" role="alert" className="text-xs text-destructive">
+                {errors.name.message}
+              </p>
+            )}
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="brand">Brand</Label>
@@ -126,9 +131,9 @@ export function EditItemForm({ wardrobeId, item, googlePhotosEnabled = false }: 
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label>Category *</Label>
+            <Label htmlFor="edit-item-form-category">Category *</Label>
             <Select defaultValue={item.category} onValueChange={(v) => setValue('category', v)}>
-              <SelectTrigger>
+              <SelectTrigger id="edit-item-form-category">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -160,9 +165,9 @@ export function EditItemForm({ wardrobeId, item, googlePhotosEnabled = false }: 
         <SeasonPicker defaultValue={item.seasons} onChange={(seasons) => setValue('seasons', seasons)} />
 
         <div className="space-y-1.5">
-          <Label>Occasion</Label>
+          <Label htmlFor="edit-item-form-occasion">Occasion</Label>
           <Select defaultValue={item.occasion ?? ''} onValueChange={(v) => setValue('occasion', v)}>
-            <SelectTrigger>
+            <SelectTrigger id="edit-item-form-occasion">
               <SelectValue placeholder="Any occasion" />
             </SelectTrigger>
             <SelectContent>

@@ -9,6 +9,9 @@ import { EmptyLooks } from '@/components/looks/empty-looks'
 import { Button } from '@/components/ui/button'
 import { DataUnavailable } from '@/components/ui/data-unavailable'
 import { isDatabaseUnavailableError } from '@/lib/database-errors'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Looks' }
 
 async function loadLooksPage() {
   try {

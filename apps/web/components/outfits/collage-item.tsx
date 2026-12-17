@@ -189,6 +189,9 @@ export function CollageItem({
         <>
           <button
             type="button"
+            // Pointer-only: the keyboard and the Arrange buttons do the same job.
+            tabIndex={-1}
+            aria-hidden
             aria-label={`Rotate ${item.clothingItem.name}`}
             onPointerDown={handleRotateStart}
             onPointerMove={handlePointerMove}
@@ -202,6 +205,9 @@ export function CollageItem({
 
           <button
             type="button"
+            // Pointer-only: the keyboard and the Arrange buttons do the same job.
+            tabIndex={-1}
+            aria-hidden
             aria-label={`Resize ${item.clothingItem.name}`}
             onPointerDown={handleScaleStart}
             onPointerMove={handlePointerMove}

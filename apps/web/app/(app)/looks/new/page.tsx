@@ -5,6 +5,9 @@ import { getCurrentUser } from '@/lib/auth'
 import { listOutfits } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { LookForm } from '@/components/looks/look-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'New look' }
 
 const HAS_GOOGLE_PHOTOS = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
 

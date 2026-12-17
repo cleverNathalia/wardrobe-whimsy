@@ -124,7 +124,7 @@ export default function TripScreen() {
 
       {trip.recap && (
         <View className="mx-4 mt-5 gap-2 rounded-xl border border-border bg-card p-4">
-          <Text className="font-serif text-xl text-foreground">How it went</Text>
+          <Text accessibilityRole="header" className="font-serif text-xl text-foreground">How it went</Text>
           <Text className="font-sans text-sm text-foreground">
             Wore {trip.recap.wornOutfitCount} of {trip.recap.outfitCount} outfit
             {trip.recap.outfitCount === 1 ? '' : 's'}.
@@ -147,7 +147,7 @@ export default function TripScreen() {
       )}
 
       <View className="mx-4 mt-6 gap-3">
-        <Text className="font-serif text-xl text-foreground">
+        <Text accessibilityRole="header" className="font-serif text-xl text-foreground">
           Outfits <Text className="font-sans text-base text-muted-foreground">({trip.outfits.length})</Text>
         </Text>
         <View className="flex-row gap-2">
@@ -201,7 +201,7 @@ export default function TripScreen() {
 
       <View className="mx-4 mt-6 gap-3">
         <View className="flex-row items-center justify-between gap-2">
-          <Text className="font-serif text-xl text-foreground">Packing list</Text>
+          <Text accessibilityRole="header" className="font-serif text-xl text-foreground">Packing list</Text>
           <SmallButton label="Add an item" onPress={() => setAdding(true)} />
         </View>
         <PackingList list={list} outfitNames={outfitNames} onSave={saveItem} />
@@ -234,7 +234,7 @@ function SmallButton({ label, onPress, primary }: { label: string; onPress: () =
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      className={`min-h-10 items-center justify-center rounded-lg px-3 active:opacity-80 ${
+      className={`min-h-11 items-center justify-center rounded-lg px-3 active:opacity-80 ${
         primary ? 'bg-primary' : 'border border-border bg-card'
       }`}
     >
@@ -251,7 +251,8 @@ function OutfitTile({ outfit, worn }: { outfit: OutfitWithItems; worn: boolean |
     <Pressable
       onPress={() => router.push({ pathname: '/outfits/[id]', params: { id: outfit.id } })}
       accessibilityRole="button"
-      accessibilityLabel={outfit.name}
+      // The worn status is part of the label: a label replaces the text inside.
+      accessibilityLabel={worn === undefined ? outfit.name : `${outfit.name}, ${worn ? 'worn' : 'not worn yet'}`}
       style={{ width: '31%' }}
       className="overflow-hidden rounded-lg border border-border bg-card active:opacity-80"
     >

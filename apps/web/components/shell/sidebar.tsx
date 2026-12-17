@@ -27,6 +27,7 @@ export function Sidebar() {
             <Link
               key={href}
               href={href}
+              aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex items-center gap-3 px-3 rounded-md h-11 text-sm font-medium transition-colors duration-120',
                 active

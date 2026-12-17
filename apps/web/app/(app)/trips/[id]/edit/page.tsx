@@ -6,6 +6,9 @@ import { getTrip } from '@/lib/trips'
 import { listOutfits } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { TripForm } from '@/components/trips/trip-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Edit trip' }
 
 interface Props {
   params: Promise<{ id: string }>

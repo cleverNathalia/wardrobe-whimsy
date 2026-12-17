@@ -23,7 +23,7 @@ import {
 } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
 import { useBackgroundRemover, type RemovalStage } from '@/components/background-remover'
-import { Chip, Field, Input } from '@/components/form'
+import { announceErrors, Chip, ChoiceButton, Field, Input } from '@/components/form'
 import { alertSaveError, choosePhoto, PhotoButtons } from '@/components/photo-buttons'
 import type { LocalPhoto, PhotoSource } from '@/lib/photo'
 import { colours } from '@/lib/theme'
@@ -163,6 +163,7 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
       }
     }
     setErrors(found)
+    announceErrors(found)
     if (Object.keys(found).length > 0) return
 
     setSaving(true)
@@ -202,6 +203,8 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
                   <View
                     className="absolute inset-0 items-center justify-center gap-2 px-6"
                     style={{ backgroundColor: colours.overlay }}
+                    // Read out as it changes, since this can take a while with nothing else to hear.
+                    accessibilityLiveRegion="polite"
                   >
                     <ActivityIndicator color={colours.primary} />
                     <Text className="text-center font-sans-medium text-sm text-foreground">
@@ -239,15 +242,7 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
         </Field>
 
         <Field label="Category" required error={errors.category}>
-          <Pressable
-            onPress={() => setCategoryOpen(true)}
-            accessibilityRole="button"
-            className="min-h-12 justify-center rounded-lg border border-border bg-card px-3 active:opacity-80"
-          >
-            <Text className={`font-sans text-base ${category ? 'text-foreground' : 'text-muted-foreground'}`}>
-              {category || 'Choose a category'}
-            </Text>
-          </Pressable>
+          <ChoiceButton value={category} placeholder="Choose a category" onPress={() => setCategoryOpen(true)} />
         </Field>
 
         <Field label="Colour">
@@ -274,14 +269,27 @@ export function ItemForm({ initial, existingImagePath, submitLabel, onSubmit }: 
             />
           </View>
           {customColour && (
-            <Input value={colour} onChangeText={setColour} placeholder="e.g. Teal" maxLength={50} autoFocus={!colour} />
+            <Input
+              value={colour}
+              onChangeText={setColour}
+              placeholder="e.g. Teal"
+              maxLength={50}
+              autoFocus={!colour}
+              accessibilityLabel="Custom colour"
+            />
           )}
         </Field>
 
         <Field label="Seasons" hint="Leave them all off if it suits any season.">
           <View className="flex-row flex-wrap gap-2">
             {ITEM_SEASONS.map((season) => (
-              <Chip key={season} label={season} selected={seasons.includes(season)} onPress={() => toggleSeason(season)} />
+              <Chip
+                key={season}
+                kind="checkbox"
+                label={season}
+                selected={seasons.includes(season)}
+                onPress={() => toggleSeason(season)}
+              />
             ))}
           </View>
         </Field>
@@ -379,7 +387,7 @@ function CategoryPicker({ visible, selected, onClose, onSelect }: CategoryPicker
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
-          <Text className="font-serif text-2xl text-foreground">Category</Text>
+          <Text accessibilityRole="header" className="font-serif text-2xl text-foreground">Category</Text>
           <Pressable onPress={onClose} accessibilityRole="button" hitSlop={12}>
             <Text className="font-sans-medium text-sm text-muted-foreground">Close</Text>
           </Pressable>

@@ -14,6 +14,9 @@ import { TripOutfits } from '@/components/trips/trip-outfits'
 import { TripRecap } from '@/components/trips/trip-recap'
 import { TripSuggestions } from '@/components/trips/trip-suggestions'
 import { possibleCombinations } from '@wardrobe-whimsy/api-client'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Trip' }
 
 interface Props {
   params: Promise<{ id: string }>

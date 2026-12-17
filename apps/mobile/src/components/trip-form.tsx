@@ -9,7 +9,7 @@ import {
   type PackingLimits,
 } from '@wardrobe-whimsy/api-client'
 import { DateField } from '@/components/date-field'
-import { Field, Input } from '@/components/form'
+import { announceErrors, Field, Input } from '@/components/form'
 import { OutfitMultiSelect } from '@/components/outfit-multi-select'
 import type { TripDetails } from '@/lib/use-trips'
 
@@ -56,6 +56,7 @@ export function TripForm({ outfits, initial, submitLabel, onSubmit }: TripFormPr
       const found: Record<string, string> = {}
       for (const issue of parsed.error.issues) found[String(issue.path[0])] ??= issue.message
       setErrors(found)
+      announceErrors(found)
       return
     }
     setErrors({})
@@ -117,6 +118,7 @@ export function TripForm({ outfits, initial, submitLabel, onSubmit }: TripFormPr
                   keyboardType="number-pad"
                   maxLength={2}
                   placeholder="No limit"
+                  accessibilityLabel={`Most ${PACKING_GROUP_LABELS[group].toLowerCase()} to bring`}
                 />
               </View>
             ))}

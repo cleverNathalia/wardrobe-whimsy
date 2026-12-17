@@ -7,6 +7,9 @@ import { comboDisplayName } from '@wardrobe-whimsy/api-client'
 import { listOutfits } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { ColourComboForm } from '@/components/colour-combos/colour-combo-form'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Colour combo' }
 
 interface Props {
   params: Promise<{ id: string }>

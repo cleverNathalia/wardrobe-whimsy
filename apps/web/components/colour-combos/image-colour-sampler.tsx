@@ -122,6 +122,9 @@ export function ImageColourSampler({ onAdd, disabled }: ImageColourSamplerProps)
           tabIndex={0}
           onPointerDown={tap}
           onKeyDown={onKeyDown}
+          // "application": a role makes screen readers read the label, and this one tells them
+          // to pass the arrow keys through instead of using them to read the page.
+          role="application"
           aria-label="Photo. Tap a spot, or use the arrow keys, to choose a colour. Press Enter to add it."
           className="block max-h-80 max-w-full cursor-crosshair touch-none rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         />

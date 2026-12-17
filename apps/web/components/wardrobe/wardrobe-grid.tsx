@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo, useState, useSyncExternalStore } from 'react'
-import { Rows3 } from 'lucide-react'
+import { Check, Rows3 } from 'lucide-react'
 import type { ClothingItem } from '@/lib/wardrobe-types'
 import { cn } from '@/lib/utils'
 import { groupByCategory } from '@/lib/group-by-category'
@@ -92,12 +92,14 @@ export function WardrobeGrid({ items }: WardrobeGridProps) {
             grouped ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'
           )}
         >
-          <Rows3 size={14} />
+          {/* The tick shows it is on without relying on the fill colour. */}
+          {grouped ? <Check size={14} /> : <Rows3 size={14} />}
           Group by category
         </button>
       </div>
 
-      <p className="text-sm text-muted-foreground">
+      {/* A status, so the new count is read out when a filter changes. */}
+      <p role="status" className="text-sm text-muted-foreground">
         {category !== ALL_CATEGORIES && `Showing ${visible.length} of ${items.length} item${items.length === 1 ? '' : 's'} · `}
         {grouped ? 'Grouped by category' : 'Newest first'}
       </p>

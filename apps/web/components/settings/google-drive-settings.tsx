@@ -57,7 +57,7 @@ export async function GoogleDriveSettings({ googleStatus }: { googleStatus?: str
       </div>
 
       {googleStatus && googleStatus !== 'connected' && (
-        <p className="text-xs text-destructive">Google didn&apos;t finish connecting. Please try again.</p>
+        <p role="alert" className="text-xs text-destructive">Google didn&apos;t finish connecting. Please try again.</p>
       )}
 
       <div className="flex flex-wrap gap-2">
@@ -76,6 +76,7 @@ export async function GoogleDriveSettings({ googleStatus }: { googleStatus?: str
             >
               <ExternalLink size={14} />
               Open folder
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
           </Button>
         )}

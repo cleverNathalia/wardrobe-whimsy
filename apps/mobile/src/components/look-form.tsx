@@ -5,7 +5,7 @@ import { localDay, type OutfitWithItems } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
 import { Collage } from '@/components/collage'
 import { DateField } from '@/components/date-field'
-import { Field, Input } from '@/components/form'
+import { announceErrors, Field, Input } from '@/components/form'
 import { OutfitPickerSheet } from '@/components/outfit-picker-sheet'
 import { alertSaveError, choosePhoto, PhotoButtons } from '@/components/photo-buttons'
 import type { LocalPhoto, PhotoSource } from '@/lib/photo'
@@ -47,6 +47,7 @@ export function LookForm({ outfits, initial, existingImagePath, submitLabel, onS
   const save = async () => {
     if (!photo && !existingImagePath) {
       setPhotoError('Add a photo of you wearing it.')
+      announceErrors({ photo: 'Add a photo of you wearing it.' })
       return
     }
     setSaving(true)
@@ -98,7 +99,9 @@ export function LookForm({ outfits, initial, existingImagePath, submitLabel, onS
             onPress={() => setPicking(true)}
             disabled={outfits.length === 0}
             accessibilityRole="button"
-            className={`min-h-12 flex-row items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 active:opacity-80 ${
+            accessibilityLabel={`Outfit: ${outfit ? outfit.name : 'none'}`}
+            accessibilityState={{ disabled: outfits.length === 0 }}
+            className={`min-h-12 flex-row items-center gap-3 rounded-lg border border-input bg-card px-3 py-2 active:opacity-80 ${
               outfits.length === 0 ? 'opacity-50' : ''
             }`}
           >

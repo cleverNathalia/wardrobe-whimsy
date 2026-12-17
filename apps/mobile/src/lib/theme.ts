@@ -13,6 +13,6 @@ export const colours = {
   muted: toHsl(lightColors.muted),
   mutedForeground: toHsl(lightColors.mutedForeground),
   destructive: toHsl(lightColors.destructive),
-  /** The background, see-through, for laying a message over a photo. */
-  overlay: `hsla(${lightColors.background.split(' ').join(', ')}, 0.75)`,
+  /** The background, nearly opaque, for laying a message over a photo: 90% so even grey text stays readable over a busy photo. */
+  overlay: `hsla(${lightColors.background.split(' ').join(', ')}, 0.9)`,
 }

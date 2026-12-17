@@ -4,6 +4,9 @@ import { getLook, listOutfits } from '@/lib/wardrobe-db'
 import { requireDefaultWardrobe } from '@/lib/current-wardrobe'
 import { EditLookForm } from '@/components/looks/edit-look-form'
 import { formatWornAt } from '@/components/looks/look-date'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Edit look' }
 
 const HAS_GOOGLE_PHOTOS = !!process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
 
