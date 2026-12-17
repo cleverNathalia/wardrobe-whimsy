@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { Download } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Download, Minus, Plus, RotateCcw, RotateCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { CollageItem } from './collage-item'
@@ -26,6 +26,25 @@ import {
 import { collageFilename, downloadBlob, renderCollageToPng } from '@/lib/collage-export'
 import { saveOutfitPictureQuietly } from '@/lib/outfit-picture'
 import type { OutfitWithItems } from '@/lib/wardrobe-types'
+
+/** Bigger steps than one key press, since each is a deliberate tap. */
+const BUTTON_MOVE_STEP = NUDGE_STEP * 5
+const BUTTON_ROTATE_STEP = ROTATE_STEP * 3
+
+const ARRANGE_BUTTONS: Array<{
+  label: string
+  icon: typeof ArrowLeft
+  change: { move: [number, number] } | { resize: number } | { rotate: number }
+}> = [
+  { label: 'Move left', icon: ArrowLeft, change: { move: [-BUTTON_MOVE_STEP, 0] } },
+  { label: 'Move up', icon: ArrowUp, change: { move: [0, -BUTTON_MOVE_STEP] } },
+  { label: 'Move down', icon: ArrowDown, change: { move: [0, BUTTON_MOVE_STEP] } },
+  { label: 'Move right', icon: ArrowRight, change: { move: [BUTTON_MOVE_STEP, 0] } },
+  { label: 'Smaller', icon: Minus, change: { resize: -SCALE_STEP } },
+  { label: 'Bigger', icon: Plus, change: { resize: SCALE_STEP } },
+  { label: 'Rotate left', icon: RotateCcw, change: { rotate: -BUTTON_ROTATE_STEP } },
+  { label: 'Rotate right', icon: RotateCw, change: { rotate: BUTTON_ROTATE_STEP } },
+]
 
 interface CollageCanvasProps {
   wardrobeId: string
@@ -98,43 +117,67 @@ export function CollageCanvas({ wardrobeId, outfit }: CollageCanvasProps) {
   )
 
   /**
+   * One step of moving, resizing or rotating an item, announced for screen
+   * readers. Shared by the keyboard commands and the on-screen buttons, so the
+   * two can never drift apart.
+   */
+  const adjust = useCallback(
+    (clothingItemId: string, change: { move: [number, number] } | { resize: number } | { rotate: number }) => {
+      const placement = placements.find((entry) => entry.clothingItemId === clothingItemId)
+      if (!placement) return
+
+      const name = itemsById.get(clothingItemId)?.clothingItem.name ?? 'Item'
+
+      if ('move' in change) {
+        const positionX = clamp(placement.positionX + change.move[0], 0, 1)
+        const positionY = clamp(placement.positionY + change.move[1], 0, 1)
+        updatePlacement(clothingItemId, { positionX, positionY })
+        setAnnouncement(
+          `${name} at ${Math.round(positionX * 100)} percent across, ${Math.round(positionY * 100)} percent down.`
+        )
+      } else if ('resize' in change) {
+        const scale = clamp(placement.scale + change.resize, MIN_SCALE, MAX_SCALE)
+        updatePlacement(clothingItemId, { scale })
+        setAnnouncement(`${name} at ${Math.round(scale * 100)} percent size.`)
+      } else {
+        const rotation = normaliseRotation(placement.rotation + change.rotate)
+        updatePlacement(clothingItemId, { rotation })
+        setAnnouncement(`${name} rotated to ${Math.round(rotation)} degrees.`)
+      }
+    },
+    [itemsById, placements, updatePlacement]
+  )
+
+  /**
    * The keyboard route through every gesture the pointer offers, which is what
    * WCAG 2.1.1 asks for — drag-and-drop alone would lock out anyone not using
    * a pointing device.
    */
   const handleKeyboardCommand = useCallback(
     (clothingItemId: string) => (event: KeyboardEvent<HTMLDivElement>) => {
-      const placement = placements.find((entry) => entry.clothingItemId === clothingItemId)
-      if (!placement) return
-
-      const name = itemsById.get(clothingItemId)?.clothingItem.name ?? 'Item'
       const step = event.altKey ? FINE_NUDGE_STEP : NUDGE_STEP
 
       const move = (dx: number, dy: number) => {
         event.preventDefault()
-        const positionX = clamp(placement.positionX + dx, 0, 1)
-        const positionY = clamp(placement.positionY + dy, 0, 1)
-        updatePlacement(clothingItemId, { positionX, positionY })
-        setAnnouncement(
-          `${name} at ${Math.round(positionX * 100)} percent across, ${Math.round(positionY * 100)} percent down.`
-        )
+        adjust(clothingItemId, { move: [dx, dy] })
       }
-
       const resize = (delta: number) => {
         event.preventDefault()
-        const scale = clamp(placement.scale + delta, MIN_SCALE, MAX_SCALE)
-        updatePlacement(clothingItemId, { scale })
-        setAnnouncement(`${name} at ${Math.round(scale * 100)} percent size.`)
+        adjust(clothingItemId, { resize: delta })
       }
-
       const rotate = (delta: number) => {
         event.preventDefault()
-        const rotation = normaliseRotation(placement.rotation + delta)
-        updatePlacement(clothingItemId, { rotation })
-        setAnnouncement(`${name} rotated to ${Math.round(rotation)} degrees.`)
+        adjust(clothingItemId, { rotate: delta })
       }
 
       switch (event.key) {
+        // The item is selected as soon as it has focus, so these only stop the
+        // page scrolling. Without them a "button" that ignores Enter and Space
+        // reads as broken.
+        case 'Enter':
+        case ' ':
+          event.preventDefault()
+          return setSelectedId(clothingItemId)
         case 'ArrowLeft':
           return event.shiftKey ? resize(-SCALE_STEP) : move(-step, 0)
         case 'ArrowRight':
@@ -157,7 +200,7 @@ export function CollageCanvas({ wardrobeId, outfit }: CollageCanvasProps) {
           return
       }
     },
-    [changeLayer, itemsById, placements, updatePlacement]
+    [adjust, changeLayer]
   )
 
   const handleSave = async () => {
@@ -251,11 +294,33 @@ export function CollageCanvas({ wardrobeId, outfit }: CollageCanvasProps) {
       </div>
 
       <p className="text-muted-foreground text-center text-xs">
-        Drag to move. Select an item for its rotate and resize handles, or use the arrow keys,
-        <span className="whitespace-nowrap"> Shift + arrows</span>,
+        Drag to move. Select an item for its rotate and resize handles, the buttons below, or the
+        arrow keys, <span className="whitespace-nowrap"> Shift + arrows</span>,
         <span className="whitespace-nowrap"> [ and ]</span>, and
         <span className="whitespace-nowrap"> Page Up / Page Down</span>.
       </p>
+
+      {/* Taps for everything the drag handles do, for anyone who can't drag (WCAG 2.5.7). */}
+      <div
+        role="group"
+        aria-label={selectedName ? `Arrange ${selectedName}` : 'Arrange the selected item'}
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
+        {ARRANGE_BUTTONS.map(({ label, icon: Icon, change }) => (
+          <Button
+            key={label}
+            type="button"
+            variant="outline"
+            size="icon"
+            aria-label={label}
+            title={label}
+            disabled={!selectedId}
+            onClick={() => selectedId && adjust(selectedId, change)}
+          >
+            <Icon size={18} />
+          </Button>
+        ))}
+      </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" loading={saving} disabled={!dirty} onClick={handleSave}>
