@@ -12,12 +12,17 @@
   --primary-foreground: 335 40% 98%;
   --secondary: 340 30% 87%;
   --secondary-foreground: 335 28% 26%;
-  --accent: 172 22% 40%;
+  /* Contrast (WCAG AA) is checked against background, card and muted. 37% keeps
+     teal text and white-on-teal above 4.5:1. */
+  --accent: 172 22% 37%;
   --accent-foreground: 170 40% 98%;
   --muted: 36 16% 92%;
-  --muted-foreground: 320 6% 45%;
+  /* 42%, not lighter: it sits on bg-muted in places and must stay above 4.5:1 there. */
+  --muted-foreground: 320 6% 42%;
   --border: 36 14% 87%;
-  --input: 36 14% 87%;
+  /* Form field outlines. Darker than --border on purpose: a field's edge must
+     be visible (3:1 against white and the page) to tell it's a field. */
+  --input: 36 8% 55%;
   --ring: 335 32% 43%;
   --destructive: 356 60% 50%;
   --destructive-foreground: 340 40% 98%;
@@ -128,8 +133,11 @@
     font-family: var(--font-serif);
   }
 
+  /* An outline, not a box-shadow: shadow utilities such as the primary
+     button's shadow-sm replace a box-shadow and hid the ring, and Windows High
+     Contrast mode drops shadows entirely. */
   *:focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-ring);
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 }

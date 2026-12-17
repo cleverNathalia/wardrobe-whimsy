@@ -9,6 +9,9 @@ import { isDatabaseUnavailableError } from '@/lib/database-errors'
 import { AppImage as Image } from '@/components/ui/app-image'
 import { Button } from '@/components/ui/button'
 import { DataUnavailable } from '@/components/ui/data-unavailable'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Dashboard' }
 
 async function loadDashboard() {
   try {
@@ -141,7 +144,7 @@ function Panel({ title, description, children }: { title: string; description?: 
 function Row({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <li>
-      <Link href={href} className="-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-accent">
+      <Link href={href} className="-mx-2 flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-muted">
         {children}
       </Link>
     </li>

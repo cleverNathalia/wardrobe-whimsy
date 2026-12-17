@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Check, Luggage, Pencil } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useFocusHandoff } from '@/lib/use-focus-handoff'
 
 /** Just what this panel needs, so the page doesn't send every trip's packing list to the browser. */
 export interface OutfitTripOption {
@@ -31,6 +32,7 @@ export function OutfitTrips({ wardrobeId, outfitId, trips }: OutfitTripsProps) {
   const router = useRouter()
   const linkedIds = trips.filter((trip) => trip.outfitIds.includes(outfitId)).map((trip) => trip.id)
   const [editing, setEditing] = useState(false)
+  const { triggerRef, panelRef } = useFocusHandoff(editing)
   const [selected, setSelected] = useState<string[]>(linkedIds)
   const [saving, setSaving] = useState(false)
 
@@ -62,6 +64,7 @@ export function OutfitTrips({ wardrobeId, outfitId, trips }: OutfitTripsProps) {
         <h2 className="font-serif text-xl font-medium text-foreground">Trips</h2>
         {trips.length > 0 && !editing && (
           <Button
+            ref={triggerRef}
             type="button"
             variant="ghost"
             size="sm"
@@ -86,7 +89,7 @@ export function OutfitTrips({ wardrobeId, outfitId, trips }: OutfitTripsProps) {
         </p>
       ) : editing ? (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div ref={panelRef} className="flex flex-wrap gap-2">
             {trips.map((trip) => {
               const on = selected.includes(trip.id)
               return (
@@ -124,7 +127,7 @@ export function OutfitTrips({ wardrobeId, outfitId, trips }: OutfitTripsProps) {
             <Link
               key={trip.id}
               href={`/trips/${trip.id}`}
-              className="flex min-h-11 items-center gap-2 rounded-full border border-border px-3 py-1 text-sm hover:bg-accent"
+              className="flex min-h-11 items-center gap-2 rounded-full border border-border px-3 py-1 text-sm hover:bg-muted"
             >
               <Luggage size={14} className="text-muted-foreground" />
               {trip.name}

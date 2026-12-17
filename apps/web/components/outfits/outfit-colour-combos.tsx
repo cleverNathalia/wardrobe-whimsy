@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { SwatchStrip } from '@/components/colour-combos/swatch-strip'
 import { comboDisplayName } from '@wardrobe-whimsy/api-client'
 import { cn } from '@/lib/utils'
+import { useFocusHandoff } from '@/lib/use-focus-handoff'
 import type { ColourCombo } from '@/lib/wardrobe-types'
 
 interface OutfitColourCombosProps {
@@ -26,6 +27,7 @@ export function OutfitColourCombos({ wardrobeId, outfitId, combos }: OutfitColou
   const router = useRouter()
   const linkedIds = combos.filter((combo) => combo.outfitIds.includes(outfitId)).map((combo) => combo.id)
   const [editing, setEditing] = useState(false)
+  const { triggerRef, panelRef } = useFocusHandoff(editing)
   const [selected, setSelected] = useState<string[]>(linkedIds)
   const [saving, setSaving] = useState(false)
 
@@ -58,6 +60,7 @@ export function OutfitColourCombos({ wardrobeId, outfitId, combos }: OutfitColou
         <h2 className="font-serif text-xl font-medium text-foreground">Colour combos</h2>
         {combos.length > 0 && !editing && (
           <Button
+            ref={triggerRef}
             type="button"
             variant="ghost"
             size="sm"
@@ -82,7 +85,7 @@ export function OutfitColourCombos({ wardrobeId, outfitId, combos }: OutfitColou
         </p>
       ) : editing ? (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div ref={panelRef} className="flex flex-wrap gap-2">
             {combos.map((combo) => {
               const on = selected.includes(combo.id)
               return (
@@ -120,7 +123,7 @@ export function OutfitColourCombos({ wardrobeId, outfitId, combos }: OutfitColou
             <Link
               key={combo.id}
               href={`/colour-combos/${combo.id}`}
-              className="flex min-h-11 items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 text-sm hover:bg-accent"
+              className="flex min-h-11 items-center gap-2 rounded-full border border-border py-1 pl-1 pr-3 text-sm hover:bg-muted"
             >
               <SwatchStrip hexes={hexesOf(combo)} className="h-7 w-12 rounded-full" />
               {comboDisplayName(combo.name, hexesOf(combo))}

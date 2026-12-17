@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ItemPickerGrid } from '@/components/outfits/item-picker-grid'
+import { useFocusHandoff } from '@/lib/use-focus-handoff'
 import type { ClothingItem } from '@/lib/wardrobe-types'
 
 interface LooseItemAdderProps {
@@ -19,6 +20,7 @@ interface LooseItemAdderProps {
 export function LooseItemAdder({ wardrobeId, tripId, items }: LooseItemAdderProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const { triggerRef, panelRef } = useFocusHandoff<HTMLButtonElement, HTMLElement>(open)
   const [selected, setSelected] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
 
@@ -44,7 +46,7 @@ export function LooseItemAdder({ wardrobeId, tripId, items }: LooseItemAdderProp
 
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
+      <Button ref={triggerRef} type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Plus size={16} />
         Add items on their own
       </Button>
@@ -52,7 +54,7 @@ export function LooseItemAdder({ wardrobeId, tripId, items }: LooseItemAdderProp
   }
 
   return (
-    <section className="space-y-3 rounded-xl border border-border bg-card p-4">
+    <section ref={panelRef} className="space-y-3 rounded-xl border border-border bg-card p-4">
       <div>
         <h3 className="font-serif text-lg font-medium text-foreground">Add items on their own</h3>
         <p className="mt-1 text-sm text-muted-foreground">

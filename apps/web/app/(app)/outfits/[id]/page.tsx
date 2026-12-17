@@ -12,6 +12,9 @@ import { OutfitColourCombos } from '@/components/outfits/outfit-colour-combos'
 import { listTrips } from '@/lib/trips'
 import { formatTripDates } from '@wardrobe-whimsy/api-client'
 import { OutfitTrips } from '@/components/outfits/outfit-trips'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = { title: 'Outfit' }
 
 interface Props {
   params: Promise<{ id: string }>
@@ -54,7 +57,7 @@ export default async function OutfitDetailPage({ params }: Props) {
         </div>
         <Link
           href={`/outfits/${outfit.id}/collage`}
-          className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-accent"
+          className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
         >
           <LayoutGrid size={16} />
           Arrange collage
