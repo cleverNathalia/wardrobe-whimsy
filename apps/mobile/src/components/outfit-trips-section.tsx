@@ -37,13 +37,13 @@ export function OutfitTripsSection({ wardrobeId, outfitId }: { wardrobeId: strin
   return (
     <View className="mx-4 mt-4 gap-3 rounded-xl border border-border bg-card p-4">
       <View className="gap-0.5">
-        <Text className="font-serif text-xl text-foreground">Trips</Text>
+        <Text accessibilityRole="header" className="font-serif text-xl text-foreground">Trips</Text>
         <Text className="font-sans text-sm text-muted-foreground">
           {trips.length === 0 ? 'No trips yet.' : 'Tick the trips this outfit is packed for.'}
         </Text>
       </View>
 
-      {error && <Text className="font-sans text-sm text-destructive">Couldn&apos;t load your trips: {error.message}</Text>}
+      {error && <Text accessibilityRole="alert" className="font-sans text-sm text-destructive">Couldn&apos;t load your trips: {error.message}</Text>}
 
       {trips.map((trip) => {
         const checked = linked.includes(trip.id)
@@ -74,7 +74,7 @@ export function OutfitTripsSection({ wardrobeId, outfitId }: { wardrobeId: strin
         )
       })}
 
-      <Pressable onPress={() => router.push('/trips/new')} accessibilityRole="button" hitSlop={8}>
+      <Pressable onPress={() => router.push('/trips/new')} accessibilityRole="button" className="min-h-11 justify-center self-start">
         <Text className="font-sans-medium text-sm" style={{ color: colours.primary }}>
           New trip →
         </Text>

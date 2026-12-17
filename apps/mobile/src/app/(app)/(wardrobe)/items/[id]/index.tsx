@@ -85,7 +85,7 @@ export default function ItemScreen() {
         <AuthedImage size="full" path={item.imageUrl} contentFit="contain" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
       </View>
       <View className="gap-1 px-4 pt-5">
-        <Text className="font-serif text-3xl text-foreground">{item.name}</Text>
+        <Text accessibilityRole="header" className="font-serif text-3xl text-foreground">{item.name}</Text>
         <Text className="font-sans text-sm text-muted-foreground">
           {[item.category, item.subcategory].filter(Boolean).join(' · ')}
         </Text>
@@ -95,6 +95,9 @@ export default function ItemScreen() {
           {details(item).map(([label, value], index) => (
             <View
               key={label}
+              // Read as "Colour: Navy", not as two separate stops.
+              accessible
+              accessibilityLabel={`${label}: ${value}`}
               className={`flex-row justify-between gap-4 py-3 ${index > 0 ? 'border-t border-border' : ''}`}
             >
               <Text className="font-sans text-sm text-muted-foreground">{label}</Text>

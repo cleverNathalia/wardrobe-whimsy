@@ -38,14 +38,14 @@ export function OutfitCombosSection({ wardrobeId, outfitId }: { wardrobeId: stri
   return (
     <View className="mx-4 mt-4 gap-3 rounded-xl border border-border bg-card p-4">
       <View className="gap-0.5">
-        <Text className="font-serif text-xl text-foreground">Colour combos</Text>
+        <Text accessibilityRole="header" className="font-serif text-xl text-foreground">Colour combos</Text>
         <Text className="font-sans text-sm text-muted-foreground">
           {combos.length === 0 ? 'No colour combos yet.' : 'Tick the combos this outfit belongs to.'}
         </Text>
       </View>
 
       {error && (
-        <Text className="font-sans text-sm text-destructive">Couldn&apos;t load your colour combos: {error.message}</Text>
+        <Text accessibilityRole="alert" className="font-sans text-sm text-destructive">Couldn&apos;t load your colour combos: {error.message}</Text>
       )}
 
       {combos.map((combo) => {
@@ -75,7 +75,7 @@ export function OutfitCombosSection({ wardrobeId, outfitId }: { wardrobeId: stri
         )
       })}
 
-      <Pressable onPress={() => router.push('/outfits/combos/new')} accessibilityRole="button" hitSlop={8}>
+      <Pressable onPress={() => router.push('/outfits/combos/new')} accessibilityRole="button" className="min-h-11 justify-center self-start">
         <Text className="font-sans-medium text-sm" style={{ color: colours.primary }}>
           New colour combo →
         </Text>

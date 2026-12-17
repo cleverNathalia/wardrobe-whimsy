@@ -93,7 +93,7 @@ export default function OutfitScreen() {
       )}
 
       <View className="gap-1 px-4 pt-5">
-        <Text className="font-serif text-3xl text-foreground">{outfit.name}</Text>
+        <Text accessibilityRole="header" className="font-serif text-3xl text-foreground">{outfit.name}</Text>
         {subtitle !== '' && <Text className="font-sans text-sm text-muted-foreground">{subtitle}</Text>}
       </View>
       {outfit.notes && <Text className="mx-4 mt-4 font-sans text-sm text-foreground">{outfit.notes}</Text>}

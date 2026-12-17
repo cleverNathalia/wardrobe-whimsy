@@ -20,11 +20,12 @@ export function TripCard({ trip }: { trip: Trip }) {
         </Text>
         {itemCount > 0 && (
           <View className="gap-1">
-            <View className="h-1.5 overflow-hidden rounded-full bg-muted">
+            {/* Hidden from screen readers: the text below says the same in words. */}
+            <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className="h-1.5 overflow-hidden rounded-full bg-muted">
               <View className="h-full rounded-full bg-primary" style={{ width: `${(packedCount / itemCount) * 100}%` }} />
             </View>
             <Text className="font-sans text-xs text-muted-foreground">
-              Packed {packedCount} / {itemCount}
+              Packed {packedCount} of {itemCount}
             </Text>
           </View>
         )}

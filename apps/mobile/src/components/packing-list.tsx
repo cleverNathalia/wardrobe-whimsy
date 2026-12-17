@@ -60,11 +60,11 @@ export function PackingList({ list, outfitNames, onSave }: PackingListProps) {
         <Text className="font-sans-medium text-sm text-foreground">
           {packingHeadline(list.baseCounts, list.outfitCount)}
         </Text>
-        <View className="h-2 overflow-hidden rounded-full bg-muted">
+        <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className="h-2 overflow-hidden rounded-full bg-muted">
           <View className="h-full rounded-full bg-primary" style={{ width: `${(packedCount / list.itemCount) * 100}%` }} />
         </View>
         <Text className="font-sans text-xs text-muted-foreground">
-          Packed {packedCount} / {list.itemCount}
+          Packed {packedCount} of {list.itemCount}
         </Text>
       </View>
 
@@ -98,7 +98,7 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
   return (
     <View className="gap-2">
       <View className="flex-row items-baseline justify-between gap-3">
-        <Text className="font-serif text-lg text-foreground">{group.label}</Text>
+        <Text accessibilityRole="header" className="font-serif text-lg text-foreground">{group.label}</Text>
         <Text className={`font-sans text-sm ${over ? 'font-sans-medium text-destructive' : 'text-muted-foreground'}`}>
           {group.limit === null ? count : `${count} / ${group.limit}`}
         </Text>
@@ -133,13 +133,15 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
                 onPress={() => onTogglePacked(item)}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: packed }}
-                accessibilityLabel={`Packed: ${item.name}`}
+                // Everything about the item in one place, so a screen reader doesn't
+                // read the name, the details and the badge again as separate stops.
+                accessibilityLabel={`${item.name}, ${describe(item)}${item.weakLink && !item.loose ? ', only one outfit uses it' : ''}`}
                 hitSlop={8}
                 className="h-11 w-11 items-center justify-center"
               >
                 <View
                   className={`h-6 w-6 items-center justify-center rounded-md border-2 ${
-                    packed ? 'border-primary bg-primary' : 'border-border'
+                    packed ? 'border-primary bg-primary' : 'border-input'
                   }`}
                 >
                   {packed && <Text className="font-sans-semibold text-xs text-primary-foreground">✓</Text>}
@@ -148,7 +150,7 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
               <View className="h-12 w-12 overflow-hidden rounded-md bg-muted">
                 <AuthedImage size="small" path={item.imageUrl} contentFit="cover" style={{ flex: 1 }} accessibilityIgnoresInvertColors />
               </View>
-              <View className="flex-1">
+              <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className="flex-1">
                 <Text
                   numberOfLines={1}
                   className={`font-sans-medium text-sm ${packed ? 'text-muted-foreground line-through' : 'text-foreground'}`}
@@ -158,7 +160,7 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
                 <Text className="font-sans text-xs text-muted-foreground">{describe(item)}</Text>
               </View>
               {item.weakLink && !item.loose && (
-                <View className="rounded-full bg-muted px-2 py-0.5">
+                <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden className="rounded-full bg-muted px-2 py-0.5">
                   <Text className="font-sans text-xs text-muted-foreground">1 outfit only</Text>
                 </View>
               )}
@@ -167,8 +169,7 @@ function PackingGroupSection({ group, outfitNames, isPacked, onTogglePacked, onR
                   onPress={() => onRemoveLoose(item)}
                   accessibilityRole="button"
                   accessibilityLabel={`Take ${item.name} off the list`}
-                  hitSlop={8}
-                  className="px-2 py-1"
+                  className="min-h-11 min-w-11 items-center justify-center"
                 >
                   <Text className="font-sans-medium text-lg text-muted-foreground">×</Text>
                 </Pressable>

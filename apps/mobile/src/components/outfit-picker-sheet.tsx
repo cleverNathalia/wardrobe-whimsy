@@ -19,7 +19,7 @@ export function OutfitPickerSheet({ visible, outfits, selectedId, onClose, onPic
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
       <SafeAreaView className="flex-1 bg-background" edges={['top', 'bottom']}>
         <View className="flex-row items-center justify-between border-b border-border px-4 py-3">
-          <Text className="font-serif text-2xl text-foreground">Outfit</Text>
+          <Text accessibilityRole="header" className="font-serif text-2xl text-foreground">Outfit</Text>
           <Pressable onPress={onClose} accessibilityRole="button" hitSlop={12}>
             <Text className="font-sans-medium text-sm text-muted-foreground">Close</Text>
           </Pressable>

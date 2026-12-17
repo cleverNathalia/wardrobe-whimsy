@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
+import { AccessibilityInfo, ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
 import { router } from 'expo-router'
 import { formatWearDay, localDay } from '@wardrobe-whimsy/api-client'
 import { AuthedImage } from '@/components/authed-image'
@@ -36,6 +36,8 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
     setSaving(true)
     try {
       await logWear(wardrobeId, outfitId, day, notes.trim())
+      // The new row appears further down the screen, so say that it worked.
+      AccessibilityInfo.announceForAccessibility(`Logged a wear on ${formatWearDay(day)}`)
       setNotes('')
       setDay(today)
       await refresh()
@@ -69,7 +71,7 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
   return (
     <View className="mx-4 mt-8 gap-3 rounded-xl border border-border bg-card p-4">
       <View className="gap-0.5">
-        <Text className="font-serif text-xl text-foreground">Worn</Text>
+        <Text accessibilityRole="header" className="font-serif text-xl text-foreground">Worn</Text>
         <Text className="font-sans text-sm text-muted-foreground">
           {loading
             ? 'Loading…'
@@ -89,7 +91,7 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
         placeholder="Another day…"
         max={today}
       />
-      <Input value={notes} onChangeText={setNotes} placeholder="Note (optional)" maxLength={500} />
+      <Input value={notes} onChangeText={setNotes} placeholder="Note (optional)" maxLength={500} accessibilityLabel="Note, optional" />
       <Pressable
         onPress={save}
         disabled={saving}
@@ -109,59 +111,74 @@ export function WearLogSection({ wardrobeId, outfitId }: { wardrobeId: string; o
         <Text className="font-sans-medium text-sm text-foreground">Add a look (a photo of you in it)</Text>
       </Pressable>
 
-      {error && <Text className="font-sans text-sm text-destructive">Couldn&apos;t load the history: {error.message}</Text>}
+      {error && (
+        <Text accessibilityRole="alert" className="font-sans text-sm text-destructive">
+          Couldn&apos;t load the history: {error.message}
+        </Text>
+      )}
 
       {data && data.entries.length > 0 && (
         <View className="mt-1 border-t border-border">
-          {data.entries.map((entry) => (
-            <Pressable
-              key={`${entry.kind}-${entry.id}`}
-              onPress={
-                entry.kind === 'look'
-                  ? () => router.push({ pathname: '/looks/[id]', params: { id: entry.id } })
-                  : undefined
-              }
-              disabled={entry.kind !== 'look'}
-              accessibilityRole={entry.kind === 'look' ? 'button' : undefined}
-              className="flex-row items-center gap-3 border-b border-border py-2.5 active:opacity-80"
-            >
-              {entry.kind === 'look' ? (
-                <View className="h-10 w-10 overflow-hidden rounded-md bg-muted">
-                  <AuthedImage size="small"
-                    path={entry.imageUrl}
-                    contentFit="cover"
-                    style={{ flex: 1 }}
-                    accessibilityIgnoresInvertColors
-                  />
+          {data.entries.map((entry) => {
+            const details = (
+              <>
+                {entry.kind === 'look' ? (
+                  <View className="h-10 w-10 overflow-hidden rounded-md bg-muted">
+                    <AuthedImage
+                      size="small"
+                      path={entry.imageUrl}
+                      contentFit="cover"
+                      style={{ flex: 1 }}
+                      accessibilityIgnoresInvertColors
+                    />
+                  </View>
+                ) : (
+                  <View className="h-10 w-10 items-center justify-center rounded-md bg-muted">
+                    <Text style={{ color: colours.primary }}>✓</Text>
+                  </View>
+                )}
+                <View className="flex-1">
+                  <Text className="font-sans-medium text-sm text-foreground">{formatWearDay(entry.day)}</Text>
+                  <Text numberOfLines={2} className="font-sans text-xs text-muted-foreground">
+                    {entry.kind === 'look' ? 'Look' : 'Wore it'}
+                    {entry.notes ? ` · ${entry.notes}` : ''}
+                  </Text>
                 </View>
-              ) : (
-                <View className="h-10 w-10 items-center justify-center rounded-md bg-muted">
-                  <Text style={{ color: colours.primary }}>✓</Text>
-                </View>
-              )}
-              <View className="flex-1">
-                <Text className="font-sans-medium text-sm text-foreground">{formatWearDay(entry.day)}</Text>
-                <Text numberOfLines={2} className="font-sans text-xs text-muted-foreground">
-                  {entry.kind === 'look' ? 'Look' : 'Wore it'}
-                  {entry.notes ? ` · ${entry.notes}` : ''}
-                </Text>
-              </View>
-              {/* A look is edited or deleted from its own page. */}
-              {entry.kind === 'log' ? (
+              </>
+            )
+
+            // A look opens its own page, where it's edited or deleted.
+            if (entry.kind === 'look') {
+              return (
+                <Pressable
+                  key={`look-${entry.id}`}
+                  onPress={() => router.push({ pathname: '/looks/[id]', params: { id: entry.id } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Look, ${formatWearDay(entry.day)}${entry.notes ? `, ${entry.notes}` : ''}`}
+                  className="flex-row items-center gap-3 border-b border-border py-2.5 active:opacity-80"
+                >
+                  {details}
+                  <Text className="px-2 font-sans-medium text-sm text-primary">→</Text>
+                </Pressable>
+              )
+            }
+
+            // A plain row, not a disabled button: on iOS a button around the
+            // remove button made the remove button unreachable with VoiceOver.
+            return (
+              <View key={`log-${entry.id}`} className="flex-row items-center gap-3 border-b border-border py-2.5">
+                {details}
                 <Pressable
                   onPress={() => confirmDelete(entry.id, entry.day)}
                   accessibilityRole="button"
                   accessibilityLabel={`Remove the wear on ${formatWearDay(entry.day)}`}
-                  hitSlop={8}
-                  className="px-2 py-1"
+                  className="min-h-11 min-w-11 items-center justify-center"
                 >
                   <Text className="font-sans-medium text-lg text-muted-foreground">×</Text>
                 </Pressable>
-              ) : (
-                <Text className="px-2 font-sans-medium text-sm text-primary">→</Text>
-              )}
-            </Pressable>
-          ))}
+              </View>
+            )
+          })}
         </View>
       )}
     </View>

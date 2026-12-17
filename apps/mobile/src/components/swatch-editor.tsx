@@ -104,7 +104,7 @@ export function SwatchEditor({ value, onChange, onTouchingChange }: SwatchEditor
                   onPress={() => append(colour, 'picker')}
                   accessibilityRole="button"
                   accessibilityLabel={`Add ${name}`}
-                  className="h-10 w-10 rounded-full border border-border active:opacity-70"
+                  className="h-11 w-11 rounded-full border border-border active:opacity-70"
                   style={{ backgroundColor: colour }}
                 />
               ))}
@@ -177,8 +177,8 @@ function IconButton({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      hitSlop={4}
-      className={`h-10 w-8 items-center justify-center ${disabled ? 'opacity-30' : ''}`}
+      accessibilityState={{ disabled }}
+      className={`h-11 w-11 items-center justify-center ${disabled ? 'opacity-30' : ''}`}
     >
       <Text className="font-sans-medium text-lg text-muted-foreground">{label}</Text>
     </Pressable>
