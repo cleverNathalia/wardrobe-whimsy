@@ -995,6 +995,11 @@ state, import error state, draft item card, clothing item card, empty wardrobe.
   - [x] Collage arranging (drag, pinch, twist, layers) — PR #64
   - [x] Installable Android app from EAS Build (preview APK and a production AAB
         profile), with the app's own icon; Google sign-in works there — PR #65
+  - [x] Account button like the website's (Manage account, Sign out) — PR #66
+  - [x] Faster photos: cheaper photo requests and small versions for lists — PR #67
+  - [x] Download the APK from the website's `/android` page until the app is on Google
+        Play. Builds are published as GitHub releases with
+        `apps/mobile/scripts/publish-apk.sh <build id>` — PR #68
   - [ ] Still to do: iOS testing, a production Clerk instance and Play Store listing
         before release, and the Google Photos handoff (waits on the Picker scope passing
         Google's verification, as on the website).
