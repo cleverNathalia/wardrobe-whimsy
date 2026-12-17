@@ -2,6 +2,7 @@ import { useState, type ComponentType } from 'react'
 import { Alert, Modal, Platform, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { formatWearDay, localDay } from '@wardrobe-whimsy/api-client'
+import { fieldLabel, useField } from '@/components/form'
 
 interface DateFieldProps {
   /** A calendar day, `YYYY-MM-DD`, or empty for none. */
@@ -41,6 +42,9 @@ export function DateField({ value, onChange, placeholder = 'Choose a date', min,
   // iOS shows the picker inline, so it gets a sheet; Android opens its own dialog.
   const [IosPicker, setIosPicker] = useState<ComponentType<Record<string, unknown>> | null>(null)
   const [draft, setDraft] = useState<Date>(new Date())
+  // The Field it sits in names it, so two dates (First day, Last day) aren't both just "Choose a date".
+  const field = useField()
+  const label = fieldLabel(field) ?? 'Date'
 
   const open = async () => {
     const picker = await loadPicker()
@@ -72,14 +76,22 @@ export function DateField({ value, onChange, placeholder = 'Choose a date', min,
       <Pressable
         onPress={() => void open()}
         accessibilityRole="button"
-        className="min-h-12 flex-1 justify-center rounded-lg border border-border bg-card px-3 active:opacity-80"
+        accessibilityLabel={`${label}: ${value ? formatWearDay(value) : 'not set'}`}
+        accessibilityHint={field?.description}
+        className="min-h-12 flex-1 justify-center rounded-lg border border-input bg-card px-3 active:opacity-80"
       >
         <Text className={`font-sans text-base ${value ? 'text-foreground' : 'text-muted-foreground'}`}>
           {value ? formatWearDay(value) : placeholder}
         </Text>
       </Pressable>
       {clearable && value !== '' && (
-        <Pressable onPress={() => onChange('')} accessibilityRole="button" hitSlop={8} className="px-2 py-3">
+        <Pressable
+          onPress={() => onChange('')}
+          accessibilityRole="button"
+          accessibilityLabel={`Clear ${field?.label ?? 'the date'}`}
+          hitSlop={8}
+          className="px-2 py-3"
+        >
           <Text className="font-sans-medium text-sm text-muted-foreground">Clear</Text>
         </Pressable>
       )}
